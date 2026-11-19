@@ -674,7 +674,7 @@
         <ul>
           <li><strong>Faltas, repouso remunerado e horas não trabalhadas (códigos 50001/51261/50004):</strong> preenchidos na tabela de correção por competência abaixo</li>
           <li><strong>Horas não trabalhadas (código 50004):</strong> (Remuneração total ÷ 200) × quantidade de horas da competência</li>
-          <li><strong>INSS (código 30910):</strong> cada competência é calculada isoladamente. Em competência anterior ao mês da exoneração a base é a remuneração cheia já recolhida; na competência do próprio mês da exoneração a base é o valor apurado no mês (1ª + 2ª rubrica)</li>
+          <li><strong>INSS (código 30910):</strong> cada competência é calculada isoladamente. Em competência anterior ao mês da exoneração a base é a remuneração cheia já recolhida; na competência do próprio mês da exoneração a base é o valor devido pelos dias trabalhados até a exoneração ((1ª + 2ª rubrica) ÷ 30 × dia da exoneração)</li>
           <li>Todos os valores acima são devoluções (descontados do total do acerto)</li>
         </ul>
       </div>
@@ -1893,7 +1893,22 @@
   // RGPS sobre a base cheia e o RGPS sobre a base reduzida pelo total devolvido
   // na competência (faltas + repouso + horas). Base:
   //   - competência anterior ao mês da exoneração: remuneração cheia (folha já fechada);
-  //   - competência do próprio mês da exoneração: valor apurado no mês (v1 + v2).
+  //   - competência do próprio mês da exoneração: valor devido pelos dias trabalhados
+  //     ((1ª + 2ª rubrica) ÷ 30 × dia da exoneração), com folha aberta ou já paga.
+  // ✅ Valor DEVIDO pelos dias efetivamente trabalhados até a exoneração:
+  // (1ª + 2ª rubrica) ÷ 30 × dia comercial da exoneração. Independe de "dias
+  // recebidos no mês": com a folha aberta (dias recebidos = 0) coincide com v1+v2;
+  // com a folha já paga (dias recebidos > 0) v1+v2 vira uma DIFERENÇA (pode ser
+  // negativa) e não pode ser usada como base de INSS.
+  const baseDevidaMesExoneracao = () => {
+    if (!el.exoneracao.value) return 0;
+    const dataExo = parseISODateLocal(el.exoneracao.value);
+    if (!dataExo) return 0;
+    const rub = obterRubricas();
+    const soma = (Number(rub[0]?.valor) || 0) + (Number(rub[1]?.valor) || 0);
+    return Number(((soma / 30) * diaComercial(dataExo)).toFixed(2));
+  };
+
   const calcularLinhaCompetencia = (remTotal, baseMesExo, mes, diasFalta, diasRepouso, horas) => {
     const rem = Number(remTotal) || 0;
     const out = {
@@ -1911,7 +1926,9 @@
 
     const mesAnoExo = mesAnoExoneracao();
     out.ehMesExoneracao = !!(mesAnoExo && mes === mesAnoExo);
-    out.baseInss = out.ehMesExoneracao ? (Number(baseMesExo) || 0) : rem;
+    // O parâmetro baseMesExo (v1+v2) é mantido só por compatibilidade das chamadas;
+    // a base do mês da exoneração é o valor devido pelos dias trabalhados.
+    out.baseInss = out.ehMesExoneracao ? baseDevidaMesExoneracao() : rem;
 
     const valorDias = dias > 0 ? Number(((rem / 30) * dias).toFixed(2)) : 0;
     out.valorDevolucaoMes = Number((valorDias + out.valorHoras).toFixed(2));
@@ -2612,7 +2629,7 @@ Total líquido: R$ ${obj.total.toFixed(2)}`;
     if (!d) return "";
     if (d.porCompetencia) {
       const linhas = d.linhasMes.map(l =>
-        `  • ${l.mes}${l.ehMesExoneracao ? " (mês da exoneração — base: valor efetivamente apurado no mês, R$ " + l.baseInss.toFixed(2) + ")" : " (base: remuneração cheia, R$ " + l.baseInss.toFixed(2) + ")"}: ${l.dias} dia(s)${l.horas > 0 ? " + " + l.horas + " h" : ""} -> R$ ${l.valorDevolucaoMes.toFixed(2)} devolvido, base reduzida para R$ ${l.baseReduzidaMes.toFixed(2)} -> diferença de R$ ${formatarMoeda(l.diferencaMes)}`
+        `  • ${l.mes}${l.ehMesExoneracao ? " (mês da exoneração — base: valor devido pelos dias trabalhados, R$ " + l.baseInss.toFixed(2) + ")" : " (base: remuneração cheia, R$ " + l.baseInss.toFixed(2) + ")"}: ${l.dias} dia(s)${l.horas > 0 ? " + " + l.horas + " h" : ""} -> R$ ${l.valorDevolucaoMes.toFixed(2)} devolvido, base reduzida para R$ ${l.baseReduzidaMes.toFixed(2)} -> diferença de R$ ${formatarMoeda(l.diferencaMes)}`
       ).join("\n");
       return `- Faltas/repouso/horas (detalhado por competência):\n${linhas}\n`;
     }
