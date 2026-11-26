@@ -104,7 +104,15 @@
   .progresso .trilho{ height:8px; background:var(--paper-dark); border-radius:4px; overflow:hidden; }
   .progresso .preenchido{ height:100%; width:0; background:var(--dea); transition:width 0.2s; }
   .progresso .texto{ font-family:'IBM Plex Mono',monospace; font-size:0.74rem; color:var(--ink-soft); margin-top:0.35rem; }
-  .barra-acao .acoes-dir{ display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .barra-acao .acoes-dir{ display:flex; gap:0.5rem; flex-wrap:wrap; align-items:flex-end; }
+  /* Arquivo PAGPDT (aba Relação/lote) */
+  .pagpdt{ display:flex; align-items:flex-end; gap:0.35rem; flex-wrap:wrap; border:1px dashed var(--line); border-radius:6px; padding:0.25rem 0.45rem; }
+  .pagpdt[hidden]{ display:none; }
+  .pagpdt label{ display:flex; flex-direction:column; gap:0.12rem; font-size:0.6rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; }
+  .pagpdt input{ font-family:'IBM Plex Mono',monospace; font-size:0.85rem; padding:0.38rem 0.4rem; border:1px solid var(--line); border-radius:5px; background:#fff; color:var(--ink); text-align:center; }
+  .pagpdt input:focus{ outline:none; border-color:var(--dea); }
+  .pagpdt input.invalido{ border-color:#C1443B; background:#FCE8E6; }
+  #ppEmpresa{ width:3.6em; } #ppPedido{ width:5.6em; } #ppAno{ width:4.4em; } #ppNatureza{ width:3em; }
 
   .resumo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:0.8rem; margin-bottom:1rem; }
   .resumo-card{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:0.8rem 1rem; }
@@ -380,6 +388,13 @@
         <div class="acoes-dir">
           <button type="button" id="btnExcel" disabled>Exportar Excel</button>
           <button type="button" id="btnExcelServidor" disabled title="Todos os lançamentos agrupados por servidor (ordem crescente de matrícula), com o total a que cada servidor tem direito">Exportar Excel por servidor</button>
+          <div class="pagpdt" id="grupoPagpdt" hidden title="Arquivos para processamento no PAGPDT: um de atualização monetária (20827/60827) e um de juros de mora (20088/60088), uma linha por servidor e data do fato gerador">
+            <label for="ppEmpresa">Empresa<input type="text" id="ppEmpresa" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="000"></label>
+            <label for="ppPedido">Nº pedido<input type="text" id="ppPedido" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="000000"></label>
+            <label for="ppAno">Ano pedido<input type="text" id="ppAno" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="AAAA"></label>
+            <label for="ppNatureza">Natureza<input type="text" id="ppNatureza" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="00"></label>
+            <button type="button" id="btnTxtPagpdt" disabled>Gerar TXT PAGPDT</button>
+          </div>
           <button type="button" id="btnImprimir" disabled>Imprimir</button>
           <button type="button" id="btnSalvar" class="salvar" disabled>Salvar no histórico</button>
         </div>
@@ -1546,6 +1561,8 @@
     el.btnExcel.disabled = calculando || !temLinhas;
     $('btnExcelServidor').hidden = estado.modo !== 'lote';
     $('btnExcelServidor').disabled = calculando || !temCalculo;
+    $('grupoPagpdt').hidden = estado.modo !== 'lote';
+    $('btnTxtPagpdt').disabled = calculando || !temCalculo;
     el.btnImprimir.disabled = calculando || !temCalculo;
     el.btnSalvar.disabled = calculando || !temCalculo;
     if(!calculando && !temLinhas){ el.barra.style.width = '0'; el.textoProgresso.textContent = estado.modo === 'lote' ? 'Importe uma relação para começar.' : 'Informe o servidor e ao menos um lançamento.'; }
@@ -1965,6 +1982,264 @@
     return ws;
   }
 
+  // ---------------------------------------------------------------------
+  // Consolidação POR SERVIDOR E DATA DO FATO GERADOR
+  // Base da aba "Por servidor e data" e dos arquivos TXT do PAGPDT: dentro de cada
+  // servidor, os lançamentos com a mesma data do fato gerador viram uma linha só,
+  // com a soma de valores devidos, atualização (20827), juros (20088) e total.
+  // Mesmo critério da aba "Por servidor": linhas "desatualizadas" entram com o último
+  // valor calculado; linhas pendentes/erro entram só com o valor devido.
+  // ---------------------------------------------------------------------
+  function consolidarPorData(grupos){
+    return grupos.map(g => {
+      const mapa = new Map();
+      g.linhas.forEach(l => {
+        const k = String(l.dataFG || '');
+        if(!mapa.has(k)) mapa.set(k, { dataFG: l.dataFG, exercicio: exercicioDaLinha(l) || null, linhas: [], codigos: [], fatos: [],
+          processos: [], paginas: [], contas: [], obs: [], devido: 0, correcao: 0, juros: 0, total: 0, calculadas: 0, pendentes: 0, desatualizadas: 0 });
+        const d = mapa.get(k);
+        d.linhas.push(l);
+        const junta = (lista, v) => { v = v == null ? '' : String(v).trim(); if(v && !lista.includes(v)) lista.push(v); };
+        junta(d.codigos, l.codigo); junta(d.fatos, l.fato); junta(d.processos, l.processo);
+        junta(d.paginas, l.paginas); junta(d.contas, l.conta);
+        const res = l.resultado;
+        const ok = res && (res.status === 'ok' || res.status === 'desatualizado');
+        d.devido += l.valor || 0;
+        if(ok){
+          d.correcao += res.correcao; d.juros += res.juros; d.total += res.total; d.calculadas++;
+          if(res.status === 'desatualizado') d.desatualizadas++;
+        }else{
+          d.total += l.valor || 0; d.pendentes++;
+        }
+        if(l.ajusteData) junta(d.obs, `Data ajustada na importação (original: ${l.dataOriginal})`);
+      });
+      const datas = [...mapa.values()];
+      datas.forEach(d => { d.devido = r2(d.devido); d.correcao = r2(d.correcao); d.juros = r2(d.juros); d.total = r2(d.total); });
+      return { g, datas };
+    });
+  }
+
+  function montarAbaPorServidorData(wb, grupos, ate){
+    const ws = wb.addWorksheet('Por servidor e data');
+    const borda = prepararAbaModelo(ws, `DÍVIDA DE EXERCÍCIOS ANTERIORES — DEA ${anoDea()} — POR SERVIDOR E DATA DO FATO GERADOR${ate}`);
+    const todasBordas = { top:borda, left:borda, bottom:borda, right:borda };
+    ws.getCell('H10').value = 'CÓDIGO(S) SIGRH';
+    ws.getCell('I10').value = 'FATO(S) GERADOR(ES)';
+    ws.getColumn(17).width = 20;
+    const cq = ws.getCell('Q10');
+    cq.value = 'TOTAL DO SERVIDOR (R$)';
+    cq.font = { bold:true, size:9, color:{ argb:'FFFFFFFF' } };
+    cq.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF4338CA' } };
+    cq.alignment = { wrapText:true, vertical:'middle', horizontal:'center' };
+    cq.border = todasBordas;
+    ws.getCell('A10').value = 'Nº';
+    ws.getCell('A10').font = { bold:true, size:9 };
+    ws.getCell('A10').alignment = { horizontal:'center', vertical:'middle' };
+
+    const consolidados = consolidarPorData(grupos);
+    let r = 11, qtdLinhas = 0;
+    const tg = { devido: 0, correcao: 0, juros: 0, total: 0 };
+    consolidados.forEach(({ g, datas }, gi) => {
+      const inicio = r;
+      datas.forEach(d => {
+        const obs = [];
+        if(d.linhas.length > 1) obs.push(`${d.linhas.length} lançamentos somados`);
+        if(d.pendentes) obs.push(`${d.pendentes} lançamento(s) NÃO atualizado(s) — atualização/juros incompletos`);
+        if(d.desatualizadas) obs.push(`${d.desatualizadas} lançamento(s) a recalcular`);
+        obs.push(...d.obs);
+        const semCalculo = d.calculadas === 0;
+        const linha = ws.getRow(r);
+        linha.values = [null, matriculaParaExcel(g.matricula), g.nome, g.cpf, d.processos.join(' / ') || null,
+          d.paginas.length === 1 && /^\d+$/.test(d.paginas[0]) ? Number(d.paginas[0]) : (d.paginas.join(' / ') || null),
+          d.contas.join(' / ') || null,
+          d.codigos.length === 1 && /^\d+$/.test(d.codigos[0]) ? Number(d.codigos[0]) : (d.codigos.join(' / ') || null),
+          d.fatos.join(' / ') || null, isoParaDataExcel(d.dataFG), d.exercicio, d.devido,
+          semCalculo ? null : d.correcao, semCalculo ? null : d.juros,
+          { formula:`L${r}+M${r}+N${r}`, result: d.total },
+          obs.join(' | ') || null].map(x => x === '' ? null : x);
+        for(let c = 2; c <= 17; c++){
+          const cel = linha.getCell(c);
+          cel.border = todasBordas;
+          cel.font = { size:9 };
+          cel.alignment = { vertical:'middle', wrapText: c === 3 || c === 8 || c === 9 || c === 16 };
+        }
+        linha.getCell(10).numFmt = 'dd/mm/yyyy';
+        [12,13,14,15].forEach(c => { linha.getCell(c).numFmt = FMT_MOEDA; });
+        if(d.pendentes || d.desatualizadas) linha.getCell(16).font = { size:9, color:{ argb:'FFC1443B' } };
+        tg.devido += d.devido; tg.correcao += d.correcao; tg.juros += d.juros; tg.total += d.total;
+        r++; qtdLinhas++;
+      });
+      const fim = r - 1;
+      ws.getCell(`A${inicio}`).value = gi + 1;
+      if(fim > inicio) ws.mergeCells(`A${inicio}:A${fim}`);
+      ws.getCell(`A${inicio}`).alignment = { vertical:'middle', horizontal:'center' };
+      ws.getCell(`A${inicio}`).font = { bold:true, size:10 };
+      const totalServidor = r2(datas.reduce((a, d) => a + d.total, 0));
+      const q = ws.getCell(`Q${inicio}`);
+      q.value = { formula:`SUM(O${inicio}:O${fim})`, result: totalServidor };
+      if(fim > inicio) ws.mergeCells(`Q${inicio}:Q${fim}`);
+      q.numFmt = FMT_MOEDA;
+      q.font = { bold:true, size:10, color:{ argb:'FF3730A3' } };
+      q.alignment = { vertical:'middle', horizontal:'center' };
+      q.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFEEF0FB' } };
+      q.border = todasBordas;
+      const notas = notasServidor(g);
+      if(notas.length) q.note = notas.join('; ');
+      for(let c = 1; c <= 17; c++){
+        const cel = ws.getRow(fim).getCell(c);
+        cel.border = { ...todasBordas, bottom:{ style:'medium', color:{ argb:'FF0F2A3D' } } };
+      }
+    });
+
+    ws.mergeCells(`B${r}:K${r}`);
+    ws.getCell(`B${r}`).value = `TOTAL GERAL — ${consolidados.length} servidor(es) · ${qtdLinhas} linha(s) por data · ${estado.linhas.length} lançamento(s)`;
+    ws.getCell(`B${r}`).alignment = { horizontal:'center' };
+    [['L', tg.devido], ['M', tg.correcao], ['N', tg.juros], ['O', tg.total], ['Q', tg.total]].forEach(([c, v]) => {
+      const cel = ws.getCell(`${c}${r}`);
+      cel.value = { formula:`SUM(${c}11:${c}${r - 1})`, result: r2(v) };
+      cel.numFmt = FMT_MOEDA;
+    });
+    for(let c = 1; c <= 17; c++){
+      const cel = ws.getRow(r).getCell(c);
+      cel.font = { bold:true, size:9 };
+      cel.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFEAE6DC' } };
+      cel.border = todasBordas;
+    }
+    r += 2;
+    ws.mergeCells(`B${r}:Q${r}`);
+    ws.getCell(`B${r}`).value = `Fonte: SINDEC/TCDF — Passivos a Servidores. Lançamentos do mesmo servidor com a mesma data do fato gerador somados em uma única linha ` +
+      `(servidores em ordem crescente de matrícula). Esta aba é a base dos arquivos TXT do PAGPDT (20827/60827 e 20088/60088). ` +
+      `Juros: ${descricaoJuros()}. Arredondamento: ${el.criterioArred.selectedOptions[0].text}.`;
+    ws.getCell(`B${r}`).font = { italic:true, size:8 };
+    ws.getCell(`B${r}`).alignment = { wrapText:true };
+    ws.getRow(r).height = 30;
+    ws.pageSetup.printArea = `A8:Q${r}`;
+    return ws;
+  }
+
+  // ---------------------------------------------------------------------
+  // Arquivos TXT para processamento no PAGPDT — leiaute de 51 caracteres:
+  //   Empresa(3) Nº pedido(6) Ano pedido(4) Matrícula(8) Natureza(2)
+  //   Ref. inicial AAAAMM(6) Ref. final AAAAMM(6) Código Prov/Desc(5) Valor em centavos(11)
+  // Uma linha por servidor e data do fato gerador (mesma consolidação da aba
+  // "Por servidor e data"). Soma positiva → código de provento; negativa → código
+  // de desconto, com o valor sem sinal; zero → sem linha. Se a soma do servidor no
+  // arquivo ficar negativa, nenhuma linha dele é gerada (lançamento manual).
+  // Para alterar um código no futuro, altere somente esta tabela.
+  // ---------------------------------------------------------------------
+  const PAGPDT_ARQUIVOS = [
+    { campo: 'correcao', provento: '20827', desconto: '60827', nome: 'atualizacao', rotulo: 'Atualização monetária' },
+    { campo: 'juros',    provento: '20088', desconto: '60088', nome: 'juros',       rotulo: 'Juros de mora' }
+  ];
+  const PAGPDT_TAMANHO_LINHA = 51;
+
+  function lerCamposPagpdt(){
+    const campos = [
+      { id: 'ppEmpresa',  nome: 'Empresa',       tam: 3 },
+      { id: 'ppPedido',   nome: 'Nº do pedido',  tam: 6 },
+      { id: 'ppAno',      nome: 'Ano do pedido', tam: 4, exato: true },
+      { id: 'ppNatureza', nome: 'Natureza',      tam: 2 }
+    ];
+    const erros = [], valores = {};
+    campos.forEach(c => {
+      const inp = $(c.id);
+      const v = inp.value.replace(/\D/g, '');
+      const invalido = !v || v.length > c.tam || (c.exato && (v.length !== c.tam || !/^(19|20)\d\d$/.test(v)));
+      inp.classList.toggle('invalido', invalido);
+      if(invalido) erros.push(c.exato ? `${c.nome} (4 dígitos, ex.: 2026)` : `${c.nome} (até ${c.tam} dígitos)`);
+      valores[c.id] = v.padStart(c.tam, '0');
+    });
+    return { erros, empresa: valores.ppEmpresa, pedido: valores.ppPedido, ano: valores.ppAno, natureza: valores.ppNatureza };
+  }
+  // Matrícula com 8 posições: zeros à esquerda; o "X" do dígito verificador é mantido
+  function matriculaPagpdt(g){
+    if(g.chave.startsWith('NOME:')) return null;
+    const m = g.chave.padStart(8, '0');
+    return /^\d{7}[\dX]$/.test(m) ? m : null;
+  }
+  function montarArquivoPagpdt(consolidados, cfg, cab){
+    const linhas = [], excluidos = [], problemas = [];
+    let qtdProv = 0, qtdDesc = 0, somaCentavos = 0;
+    consolidados.forEach(({ g, datas }) => {
+      const itens = datas
+        .map(d => ({ d, centavos: Math.round(d[cfg.campo] * 100) }))
+        .filter(x => x.centavos !== 0);
+      if(!itens.length) return;
+      const ident = `${g.matricula} ${g.nome}`;
+      const mat = matriculaPagpdt(g);
+      if(!mat){ problemas.push(`${ident}: matrícula inválida para o leiaute (8 posições)`); return; }
+      const somaServidor = itens.reduce((a, x) => a + x.centavos, 0);
+      if(somaServidor < 0){ excluidos.push(`${ident}: soma ${moeda(somaServidor / 100)}`); return; }
+      const doServidor = [];
+      for(const { d, centavos } of itens){
+        if(!isoValida(d.dataFG)){ problemas.push(`${ident}: data do fato gerador inválida (${d.dataFG || 'vazia'}) — servidor não incluído`); return; }
+        const ref = d.dataFG.slice(0, 4) + d.dataFG.slice(5, 7);
+        const codigo = centavos > 0 ? cfg.provento : cfg.desconto;
+        const valor = String(Math.abs(centavos));
+        if(valor.length > 11){ problemas.push(`${ident}: valor acima de 11 dígitos em ${dataBR(d.dataFG)} — servidor não incluído`); return; }
+        const linha = cab.empresa + cab.pedido + cab.ano + mat + cab.natureza + ref + ref + codigo + valor.padStart(11, '0');
+        if(linha.length !== PAGPDT_TAMANHO_LINHA) throw new Error(`Linha com ${linha.length} caracteres (${ident})`);
+        doServidor.push({ linha, centavos });
+      }
+      doServidor.forEach(x => {
+        linhas.push(x.linha);
+        somaCentavos += x.centavos;
+        if(x.centavos > 0) qtdProv++; else qtdDesc++;
+      });
+    });
+    return { linhas, excluidos, problemas, qtdProv, qtdDesc, soma: somaCentavos / 100 };
+  }
+  function baixarTexto(texto, nome){
+    const blob = new Blob([texto], { type:'text/plain;charset=us-ascii' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function gerarTxtPagpdt(){
+    if(estado.modo !== 'lote') return;
+    const cab = lerCamposPagpdt();
+    if(cab.erros.length){
+      aviso('Preencha antes de gerar o TXT: ' + cab.erros.join(' · '), 7000);
+      return;
+    }
+    const pend = estado.linhas.filter(l => !(l.resultado && l.resultado.status === 'ok'));
+    if(pend.length && !window.confirm(
+      `${pend.length.toLocaleString('pt-BR')} lançamento(s) estão com erro, pendentes ou desatualizados.\n` +
+      `Os pendentes/com erro NÃO entram na atualização e nos juros dos arquivos; os desatualizados entram com o último valor calculado.\n\n` +
+      `Recomendado: “Reprocessar só as pendentes” antes de gerar.\n\nGerar mesmo assim?`)) return;
+    const btn = $('btnTxtPagpdt');
+    try{
+      btn.disabled = true;
+      const consolidados = consolidarPorData(agruparPorServidor(estado.linhas));
+      const gerados = [], relatorio = [];
+      for(const cfg of PAGPDT_ARQUIVOS){
+        const arq = montarArquivoPagpdt(consolidados, cfg, cab);
+        const nome = `PAGPDT_${cab.empresa}_${cab.pedido}_${cab.ano}_${cfg.provento}_${cfg.nome}.txt`;
+        const titulo = `${cfg.rotulo} (${cfg.provento}/${cfg.desconto})`;
+        if(arq.linhas.length){
+          gerados.push({ nome, texto: arq.linhas.join('\r\n') + '\r\n' });
+          relatorio.push(`${titulo}: ${arq.linhas.length.toLocaleString('pt-BR')} linha(s) — ${arq.qtdProv} com ${cfg.provento}, ${arq.qtdDesc} com ${cfg.desconto} — soma ${moeda(arq.soma)}\n   arquivo: ${nome}`);
+        }else{
+          relatorio.push(`${titulo}: nenhuma linha com valor — arquivo não gerado.`);
+        }
+        if(arq.excluidos.length) relatorio.push(`   Servidor(es) com soma NEGATIVA — fora do arquivo, lançar manualmente (${arq.excluidos.length}):\n   - ` + arq.excluidos.slice(0, 25).join('\n   - ') + (arq.excluidos.length > 25 ? `\n   … e mais ${arq.excluidos.length - 25}` : ''));
+        if(arq.problemas.length) relatorio.push(`   Não incluídos por problema nos dados (${arq.problemas.length}):\n   - ` + arq.problemas.slice(0, 25).join('\n   - ') + (arq.problemas.length > 25 ? `\n   … e mais ${arq.problemas.length - 25}` : ''));
+      }
+      for(let i = 0; i < gerados.length; i++){
+        baixarTexto(gerados[i].texto, gerados[i].nome);
+        if(i < gerados.length - 1) await new Promise(res => setTimeout(res, 600));
+      }
+      window.alert(`Arquivos PAGPDT — Empresa ${cab.empresa} · Pedido ${cab.pedido}/${cab.ano} · Natureza ${cab.natureza}\n\n` + relatorio.join('\n\n'));
+    }catch(err){
+      console.error(err);
+      aviso('Erro ao gerar TXT: ' + err.message, 7000);
+    }finally{
+      alternarBotoes();
+    }
+  }
+
   function notasServidor(g){
     const n = [];
     if(g.matriculas.size > 1) n.push(`matrícula grafada de formas diferentes (${[...g.matriculas].join(' / ')})`);
@@ -2135,6 +2410,9 @@
 
       // ---------------- Aba 3: Formato SINDEC ----------------
       montarAbaFormatoSindec(wb, grupos);
+
+      // ---------------- Aba 4: Por servidor e data ----------------
+      montarAbaPorServidorData(wb, grupos, ate);
 
       const buffer = await wb.xlsx.writeBuffer();
       const sufixo = el.dataAtualizacao.value ? '_atualizado_' + el.dataAtualizacao.value : '';
@@ -2440,7 +2718,8 @@
     return {
       dataAtualizacao: el.dataAtualizacao.value, modoJuros: el.modoJuros.value,
       dataJurosUnica: el.dataJurosUnica.value, criterioArred: el.criterioArred.value,
-      referencia: el.referencia.value
+      referencia: el.referencia.value,
+      pagpdt: { empresa: $('ppEmpresa').value, pedido: $('ppPedido').value, ano: $('ppAno').value, natureza: $('ppNatureza').value }
     };
   }
   // Rascunho: guarda as duas abas
@@ -2469,6 +2748,9 @@
     el.dataJurosUnica.value = p.dataJurosUnica || '';
     if(p.criterioArred) el.criterioArred.value = p.criterioArred;
     el.referencia.value = p.referencia || '';
+    const pp = p.pagpdt || {};
+    $('ppEmpresa').value = pp.empresa || ''; $('ppPedido').value = pp.pedido || '';
+    $('ppAno').value = pp.ano || ''; $('ppNatureza').value = pp.natureza || '';
     el.campoDataJurosUnica.hidden = el.modoJuros.value !== 'unica';
     if(s.lote || s.individual){
       // formato de rascunho (duas abas)
@@ -2762,6 +3044,15 @@
     renderizar(); agendarRascunho();
   }));
   el.referencia.addEventListener('input', agendarRascunho);
+  ['ppEmpresa', 'ppPedido', 'ppAno', 'ppNatureza'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      const so = $(id).value.replace(/\D/g, '');
+      if(so !== $(id).value) $(id).value = so;
+      $(id).classList.remove('invalido');
+      agendarRascunho();
+    });
+  });
+  $('btnTxtPagpdt').addEventListener('click', gerarTxtPagpdt);
 
   el.tbody.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-acao]');
