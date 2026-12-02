@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lançamento PAGPDT — Portal de Acertos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --sidebar:#0F2A3D; --sidebar-hover:#17415C; --accent:#E8A33D; --teal:#1F6F62;
+    --paper:#F6F4EF; --paper-dark:#EAE6DC; --ink:#1C2530; --ink-soft:#62707C; --line:#E4E0D6;
+    --green:#2F8F5B; --red:#C1443B; --neg:#dc3545;
+    --pdt:#0E7490; --pdt-escuro:#155E75; --pdt-claro:#E6F6FA; --pdt-borda:#B5E1EC;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif; }
+
+  /* ---------- sidebar / topbar (padrão do portal) ---------- */
+  .shell{ display:flex; min-height:100vh; align-items:flex-start; }
+  .sidebar{ width:250px; flex-shrink:0; background:var(--sidebar); color:#EAF0F4; display:flex; flex-direction:column; padding:1.6rem 1.1rem; min-height:100vh; }
+  .sidebar .brand{ padding:0 0.5rem 1rem; }
+  .sidebar .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:#8FA6B5; }
+  .sidebar h1.brand-title{ font-family:'Fraunces',serif; font-size:1.1rem; font-weight:600; color:#fff; margin:0.3rem 0 0; }
+  .sidebar nav.menu{ display:flex; flex-direction:column; gap:0.25rem; margin-top:1rem; }
+  .sidebar nav.menu a{ display:flex; align-items:center; gap:0.65rem; text-decoration:none; color:#C9D6DE; padding:0.55rem 0.6rem; border-radius:7px; font-size:0.84rem; font-weight:500; }
+  .sidebar nav.menu a:hover, .sidebar nav.menu a.ativo{ background:var(--sidebar-hover); color:#fff; }
+  .sidebar .selo{ width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:0.6rem; font-weight:600; color:#fff; flex-shrink:0; }
+  .sidebar .divisor{ height:1px; background:rgba(255,255,255,0.1); margin:0.6rem 0.5rem; }
+  .sidebar-footer{ margin-top:auto; padding:0.6rem; font-size:0.68rem; color:#7C93A2; line-height:1.5; }
+
+  .main-area{ flex:1; min-width:0; }
+  .topbar{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; padding:0.85rem 1.6rem; border-bottom:1px solid var(--line); background:#fff; }
+  .status-pill{ display:flex; align-items:center; gap:0.5rem; font-family:'IBM Plex Mono',monospace; font-size:0.74rem; color:var(--ink-soft); }
+  .dot{ width:7px; height:7px; border-radius:50%; background:var(--red); }
+  .dot.ok{ background:var(--green); }
+  .login-info{ display:none; align-items:center; gap:0.9rem; font-size:0.8rem; color:var(--ink-soft); }
+  .login-info a{ color:var(--teal); text-decoration:underline; font-weight:500; }
+
+  .conteudo-modulo{ padding:1.8rem 2.2rem 3rem; }
+  h2.titulo-pagina{ font-family:'Fraunces',serif; font-weight:600; font-size:1.6rem; margin:0 0 0.3rem; }
+  p.subtitulo-pagina{ margin:0 0 1.1rem; font-size:0.9rem; color:var(--ink-soft); max-width:900px; line-height:1.55; }
+  .base-legal{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; background:var(--pdt-claro); color:var(--pdt-escuro); border:1px solid var(--pdt-borda); padding:0.35rem 0.6rem; border-radius:6px; margin-bottom:1.2rem; }
+  .indicador-rascunho{ font-size:0.74rem; color:var(--ink-soft); margin:0 0 0.8rem; font-family:'IBM Plex Mono',monospace; }
+
+  .aviso{ background:#FFF4E5; border:1px solid #F0C36D; color:#8A5A00; padding:12px 16px; border-radius:8px; font-size:13.5px; line-height:1.5; margin-bottom:16px; }
+  .aviso.edicao{ background:var(--pdt-claro); border-color:var(--pdt-borda); color:var(--pdt-escuro); }
+
+  .grade-paineis{ display:grid; grid-template-columns:minmax(320px,1.2fr) minmax(320px,1fr); gap:1rem; margin-bottom:1rem; }
+  @media(max-width:1100px){ .grade-paineis{ grid-template-columns:1fr; } }
+  .painel{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:1rem 1.2rem; }
+  .painel h3{ font-family:'Fraunces',serif; font-size:1.02rem; font-weight:600; margin:0 0 0.8rem; display:flex; align-items:center; gap:0.5rem; }
+  .painel h3 .num{ width:22px; height:22px; border-radius:50%; background:var(--pdt); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:0.7rem; display:inline-flex; align-items:center; justify-content:center; }
+
+  .dropzone{ border:2px dashed var(--pdt-borda); border-radius:8px; padding:1.1rem; text-align:center; background:#F8FCFD; cursor:pointer; transition:background 0.15s, border-color 0.15s; display:block; }
+  .dropzone:hover, .dropzone.arrastando{ background:var(--pdt-claro); border-color:var(--pdt); }
+  .dropzone strong{ color:var(--pdt-escuro); }
+  .dropzone small{ display:block; margin-top:0.35rem; color:var(--ink-soft); font-size:0.75rem; }
+  .info-arquivo{ font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--ink-soft); margin-top:0.6rem; min-height:1em; }
+  .linha-botoes{ display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem; align-items:flex-end; }
+
+  .campos{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0.8rem 1rem; }
+  .campo label{ display:block; font-size:0.7rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.3rem; }
+  .campo input, .campo select{ width:100%; font-family:'IBM Plex Sans',sans-serif; font-size:0.9rem; padding:0.48rem 0.6rem; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .campo input.mono{ font-family:'IBM Plex Mono',monospace; }
+  .campo input:focus, .campo select:focus{ outline:none; border-color:var(--pdt); }
+  .campo input.invalido{ border-color:var(--red); background:#FCE8E6; }
+  .campo .ajuda{ font-size:0.7rem; color:var(--ink-soft); margin-top:0.25rem; line-height:1.35; }
+  .leiaute{ font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:0.45rem 0.6rem; margin-top:0.8rem; line-height:1.5; overflow-x:auto; white-space:nowrap; }
+
+  button{ font-family:'IBM Plex Sans',sans-serif; font-size:0.86rem; font-weight:500; padding:0.55rem 1rem; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:background 0.15s, border-color 0.15s; }
+  button:hover{ background:var(--paper-dark); }
+  button:disabled{ opacity:0.55; cursor:not-allowed; }
+  button.salvar{ background:var(--pdt); border-color:var(--pdt); color:#fff; }
+  button.salvar:hover{ background:var(--pdt-escuro); }
+  button.primaria{ background:var(--sidebar); border-color:var(--sidebar); color:#fff; }
+  button.primaria:hover{ background:var(--sidebar-hover); }
+
+  .abas{ display:flex; gap:0.4rem; margin:0.4rem 0 0; border-bottom:2px solid var(--line); }
+  .aba{ border:none; border-bottom:3px solid transparent; border-radius:6px 6px 0 0; background:transparent; padding:0.6rem 1.1rem; font-weight:600; color:var(--ink-soft); margin-bottom:-2px; font-family:'IBM Plex Mono',monospace; }
+  .aba:hover{ background:var(--paper-dark); }
+  .aba.ativa{ color:var(--pdt-escuro); border-bottom-color:var(--pdt); background:#fff; }
+  .aba .cont{ font-size:0.7rem; background:var(--pdt-claro); color:var(--pdt-escuro); border-radius:10px; padding:0.05rem 0.45rem; margin-left:0.35rem; }
+
+  .painel-aba{ background:#fff; border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; padding:1rem 1.2rem 1.2rem; }
+  .painel-aba h3{ font-family:'Fraunces',serif; font-size:1.05rem; margin:0 0 0.8rem; }
+  .barra-inclusao{ display:grid; grid-template-columns:minmax(260px,1fr) 130px auto auto; gap:0.6rem; align-items:end; margin-top:1rem; padding:0.8rem; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
+  @media(max-width:760px){ .barra-inclusao{ grid-template-columns:1fr; } }
+  .barra-inclusao .campo{ margin:0; }
+
+  .resumo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:0.8rem; margin:1rem 0; }
+  .resumo-card{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:0.8rem 1rem; }
+  .resumo-card .rot{ font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); font-weight:600; }
+  .resumo-card .num{ font-family:'Fraunces',serif; font-size:1.3rem; font-weight:600; margin-top:0.2rem; white-space:nowrap; }
+  .resumo-card.destaque{ border-color:var(--pdt); background:var(--pdt-claro); }
+
+  .tabela-wrapper{ border:1px solid var(--line); border-radius:8px; overflow:auto; max-height:62vh; }
+  table.pdt{ border-collapse:collapse; width:100%; font-size:0.84rem; }
+  table.pdt thead th{ position:sticky; top:0; z-index:2; background:var(--paper-dark); border-bottom:1px solid var(--line); text-align:left; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft); padding:0.55rem 0.5rem; white-space:nowrap; }
+  table.pdt thead th.num{ text-align:right; }
+  table.pdt tbody td{ padding:0.32rem 0.5rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.pdt tbody tr:hover{ background:#FAFAF8; }
+  table.pdt td.mono{ font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+  table.pdt td.num{ font-family:'IBM Plex Mono',monospace; text-align:right; white-space:nowrap; }
+  table.pdt td.neg{ color:var(--neg); }
+  table.pdt td input.horas{ width:7rem; text-align:right; font-family:'IBM Plex Mono',monospace; font-size:0.84rem; padding:0.35rem 0.45rem; border:1px solid var(--line); border-radius:5px; }
+  table.pdt td input.horas:focus{ outline:none; border-color:var(--pdt); }
+  table.pdt td input.horas.invalido{ border-color:var(--red); background:#FFF6F5; }
+  table.pdt tr.total td{ background:var(--paper-dark); font-weight:700; border-top:2px solid var(--ink); }
+  table.pdt .vazio{ text-align:center; padding:2rem 1rem; color:var(--ink-soft); }
+  .tag{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:0.62rem; border-radius:3px; padding:0 0.3rem; margin-left:0.3rem; }
+  .tag.alerta{ background:#FFF4E5; color:#8A5A00; }
+  .icon-btn{ padding:0.3rem 0.5rem; font-size:0.8rem; line-height:1; border-radius:5px; }
+  .icon-btn.del:hover{ background:#FBEAE8; border-color:#E7B4AF; color:var(--red); }
+
+  .barra-acao{ display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; margin-top:1rem; }
+  .barra-acao .espaco{ flex:1; }
+  #btnGerarTxt{ font-size:0.95rem; font-weight:600; padding:0.7rem 1.3rem; }
+
+  /* ---------- modais ---------- */
+  .modal-fundo{ position:fixed; inset:0; background:rgba(15,42,61,0.45); display:none; align-items:flex-start; justify-content:center; padding:4vh 1rem; z-index:60; overflow:auto; }
+  .modal-fundo.aberto{ display:flex; }
+  .modal{ background:#fff; border-radius:10px; width:100%; max-width:760px; box-shadow:0 20px 50px rgba(0,0,0,0.3); }
+  .modal header{ display:flex; justify-content:space-between; align-items:center; padding:0.9rem 1.2rem; border-bottom:1px solid var(--line); }
+  .modal header h4{ margin:0; font-family:'Fraunces',serif; font-size:1.1rem; }
+  .modal .corpo{ padding:1rem 1.2rem; font-size:0.85rem; }
+  .modal footer{ display:flex; justify-content:flex-end; gap:0.5rem; padding:0.8rem 1.2rem; border-top:1px solid var(--line); }
+  .modal textarea{ width:100%; min-height:220px; font-family:'IBM Plex Mono',monospace; font-size:0.82rem; padding:0.6rem; border:1px solid var(--line); border-radius:6px; }
+  .modal pre{ background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:0.6rem; font-size:0.74rem; max-height:320px; overflow:auto; white-space:pre-wrap; margin:0.6rem 0 0; }
+
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--sidebar); color:#fff; padding:0.6rem 1.1rem; border-radius:8px; font-size:0.82rem; box-shadow:0 6px 18px rgba(0,0,0,0.18); opacity:0; pointer-events:none; transition:opacity 0.25s ease; z-index:80; max-width:90vw; text-align:center; }
+  .toast.visivel{ opacity:1; }
+
+  @media(max-width:840px){ .shell{ flex-direction:column; } .sidebar{ width:100%; min-height:auto; } .conteudo-modulo{ padding:1.2rem 1rem 2rem; } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <a href="../index.html">
+      <img src="../assets/logo-ibram-h.png" alt="Brasília Ambiental" style="display:block;margin:0 auto 0.8rem;width:100%;max-width:170px;height:auto;background:#fff;border-radius:12px;padding:8px 12px;border:1.5px solid rgba(31,111,98,0.4);box-shadow:0 4px 14px -6px rgba(0,0,0,0.35);">
+      </a>
+      <div class="eyebrow">DIGEP · ASPAG — IBRAM-DF</div>
+      <h1 class="brand-title">Portal de Acertos</h1>
+    </div>
+    <nav class="menu">
+      <a href="brigadistas.html"><span class="selo" style="background:#8B0000;">G54</span> Brigadistas</a>
+      <a href="comissionado-sem-vinculo.html"><span class="selo" style="background:#6B21A8;">SV</span> Comissionado sem vínculo</a>
+      <a href="comissionado-com-vinculo.html"><span class="selo" style="background:#556B2F;">CV</span> Comissionado com vínculo</a>
+      <a href="efetivos.html"><span class="selo" style="background:#0B5394;">EF</span> Servidores efetivos</a>
+      <a href="substituicoes.html"><span class="selo" style="background:#2F6FA5;">SUB</span> Substituições</a>
+      <a href="correcao-folha-v09.html"><span class="selo" style="background:#C1560C;">CF</span> Correção de folha (v09)</a>
+      <a href="inss.html"><span class="selo" style="background:#B45309;">INSS</span> Memória de Cálculo — INSS</a>
+      <a href="atualizacao-lpa.html"><span class="selo" style="background:#0F766E;">LPA</span> Atualização LPA</a>
+      <a href="atualizacao-sindec.html"><span class="selo" style="background:#4338CA;">DEA</span> Atualização (SINDEC) - Passivo a Servidores</a>
+      <a href="atualizacao-sindec-debito.html"><span class="selo" style="background:#BE185D;">DEB</span> Atualização SINDEC - Débito em Apuração</a>
+      <a href="lancamento-pagpdt.html" class="ativo"><span class="selo" style="background:#0E7490;">PDT</span> Lançamento PAGPDT</a>
+      <div class="divisor"></div>
+      <a href="historico.html"><span class="selo" style="background:#E8A33D;color:var(--sidebar);">⏱</span> Histórico de acertos</a>
+      <a href="manual-instrucao.html"><span class="selo" style="background:#7C93A2;">📘</span> Manual de Instrução</a>
+      <a href="legislacao.html"><span class="selo" style="background:#3D5A73;">§</span> Legislação</a>
+    </nav>
+    <div class="sidebar-footer">Uso interno — IBRAM-DF.<br>Os dados salvos ficam vinculados à sua conta de acesso.</div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="status-pill"><span class="dot" id="conn-dot"></span><span id="conn-text">verificando conexão…</span></div>
+      <div class="login-info" id="login-info"><span id="login-text"></span><a href="#" id="btn-sair">Sair</a></div>
+    </div>
+
+    <div class="conteudo-modulo">
+      <h2 class="titulo-pagina">Lançamento PAGPDT</h2>
+      <p class="subtitulo-pagina">
+        Monte as listas de lançamento por código (<strong>10269</strong>, <strong>10281</strong> e <strong>10775</strong>) a partir da relação de servidores do IBRAM:
+        informe a matrícula ou o nome, a quantidade de horas executadas, e o módulo calcula o valor (horas × valor da hora) e gera o arquivo
+        TXT no leiaute de 51 posições para processamento no PAGPDT do SIGRH.
+      </p>
+      <div class="base-legal">Leiaute PAGPDT: Empresa(3) · Nº pedido(6) · Ano(4) · Matrícula(8) · Natureza(2) · Ref. inicial(6) · Ref. final(6) · Código(5) · Valor em centavos(11)</div>
+
+      <div class="aviso" id="avisoArquivo" hidden>
+        Este arquivo foi aberto diretamente do disco (<code>file://</code>). Para que o login e o salvamento funcionem, acesse pelo GitHub Pages.
+      </div>
+      <div class="aviso edicao" id="avisoEdicao" hidden></div>
+      <div class="aviso" id="avisoErro" hidden></div>
+
+      <p class="indicador-rascunho" id="indicadorRascunho">Os dados deste módulo ficam salvos automaticamente na sua conta.</p>
+
+      <div class="grade-paineis">
+        <div class="painel">
+          <h3><span class="num">1</span> Relação de servidores do IBRAM</h3>
+          <label class="dropzone" id="dropzone" for="inputRelacao" tabindex="0" aria-label="Importar relação de servidores">
+            <strong>Clique para importar</strong> ou arraste a relação aqui
+            <small>Planilha (.xlsx / .xls / .csv) com as colunas <strong>MATRÍCULA</strong> e <strong>NOME</strong> (CPF opcional). Sem cabeçalho, lê matrícula na coluna A e nome na coluna B.</small>
+          </label>
+          <input type="file" id="inputRelacao" accept=".xlsx,.xls,.csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+          <div class="info-arquivo" id="infoRelacao"></div>
+          <div class="linha-botoes">
+            <button type="button" id="btnModeloRelacao">⬇ Baixar modelo da relação</button>
+            <button type="button" id="btnLimparRelacao">Limpar relação</button>
+          </div>
+        </div>
+
+        <div class="painel">
+          <h3><span class="num">2</span> Dados fixos do PAGPDT</h3>
+          <div class="campos">
+            <div class="campo"><label for="ppEmpresa">Nº da empresa</label><input type="text" id="ppEmpresa" class="mono" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="000"><div class="ajuda">3 dígitos</div></div>
+            <div class="campo"><label for="ppPedido">Nº do PAGPDT</label><input type="text" id="ppPedido" class="mono" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="000000"><div class="ajuda">até 6 dígitos</div></div>
+            <div class="campo"><label for="ppAno">Ano</label><input type="text" id="ppAno" class="mono" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="AAAA"><div class="ajuda">ano do pedido</div></div>
+            <div class="campo"><label for="ppNatureza">Natureza</label><input type="text" id="ppNatureza" class="mono" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="00"><div class="ajuda">2 dígitos</div></div>
+          </div>
+          <div class="leiaute" id="exemploLinha">Exemplo de linha: —</div>
+        </div>
+      </div>
+
+      <div class="abas" role="tablist" id="abas"></div>
+
+      <div class="painel-aba">
+        <h3 id="tituloAba">Código —</h3>
+        <div class="campos">
+          <div class="campo"><label for="refIni">Referência inicial</label><input type="month" id="refIni" class="mono"></div>
+          <div class="campo"><label for="refFin">Referência final</label><input type="month" id="refFin" class="mono"></div>
+          <div class="campo"><label for="valorHora">Valor da hora (R$)</label><input type="text" id="valorHora" class="mono" inputmode="decimal" autocomplete="off"><div class="ajuda">Padrão: R$ 230,00</div></div>
+        </div>
+
+        <div class="barra-inclusao">
+          <div class="campo">
+            <label for="buscaServidor">Servidor — matrícula ou nome</label>
+            <input type="text" id="buscaServidor" list="listaServidores" autocomplete="off" placeholder="Digite a matrícula ou parte do nome">
+            <datalist id="listaServidores"></datalist>
+          </div>
+          <div class="campo">
+            <label for="horasNovo">Horas executadas</label>
+            <input type="text" id="horasNovo" class="mono" inputmode="decimal" autocomplete="off" placeholder="0">
+          </div>
+          <button type="button" class="salvar" id="btnIncluir">+ Incluir</button>
+          <button type="button" id="btnColar" title="Incluir vários servidores de uma vez">Colar lista…</button>
+        </div>
+
+        <div class="resumo-grid" id="resumoAba"></div>
+
+        <div class="tabela-wrapper">
+          <table class="pdt">
+            <thead><tr><th>#</th><th>Matrícula</th><th>Nome</th><th class="num">Horas executadas</th><th class="num">Valor (R$)</th><th></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="barra-acao">
+          <button type="button" class="primaria" id="btnGerarTxt">Gerar bloco de notas (TXT) — código —</button>
+          <button type="button" id="btnExcel">Exportar Excel</button>
+          <button type="button" id="btnLimparAba">Limpar lista deste código</button>
+          <span class="espaco"></span>
+          <button type="button" class="salvar" id="btnSalvar">Salvar no histórico</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: colar lista -->
+<div class="modal-fundo" id="modalColar">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloColar">
+    <header><h4 id="tituloColar">Colar lista</h4><button type="button" class="icon-btn" data-fechar>✕</button></header>
+    <div class="corpo">
+      Uma linha por servidor: <strong>matrícula ou nome</strong> e <strong>horas</strong>, separados por tabulação (colado do Excel), ponto e vírgula ou espaço.
+      <br><span style="color:var(--ink-soft);">Ex.: <code>1728183-0; 12</code> · <code>ANDERSON BASILIO	8,5</code></span>
+      <textarea id="textoColar" style="margin-top:0.6rem;" placeholder="1728183-0	12&#10;0093996X	8"></textarea>
+      <pre id="resultadoColar" hidden></pre>
+    </div>
+    <footer><button type="button" data-fechar>Fechar</button><button type="button" class="salvar" id="btnProcessarColar">Incluir na lista</button></footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  // Firebase carregado de forma dinâmica: se falhar (file://, rede bloqueada), a tela e a geração do TXT continuam funcionando.
+  let fb = null;
+  const semFirebase = async () => { throw new Error('banco de dados indisponível nesta página'); };
+  const salvarAcerto = (...a) => fb ? fb.salvarAcerto(...a) : semFirebase();
+  const buscarAcerto = (...a) => fb ? fb.buscarAcerto(...a) : semFirebase();
+  const atualizarAcerto = (...a) => fb ? fb.atualizarAcerto(...a) : semFirebase();
+  const obterEstadoModulo = (...a) => fb ? fb.obterEstadoModulo(...a) : semFirebase();
+  const salvarEstadoModulo = (...a) => fb ? fb.salvarEstadoModulo(...a) : semFirebase();
+
+  const $ = (id) => document.getElementById(id);
+  function mostrarErroGeral(msg){
+    const av = $('avisoErro');
+    av.innerHTML = '<strong>Erro no módulo:</strong> ' + String(msg).replace(/</g, '&lt;');
+    av.hidden = false;
+  }
+  window.addEventListener('error', (e) => mostrarErroGeral(e.message || 'erro de script'));
+  window.addEventListener('unhandledrejection', (e) => mostrarErroGeral((e.reason && e.reason.message) || e.reason));
+
+  // =====================================================================
+  // Configuração — para incluir/alterar um código, altere somente esta tabela
+  // =====================================================================
+  const CODIGOS = ['10269', '10281', '10775'];
+  const VALOR_HORA_PADRAO = 230;
+  const TIPO_ACERTO = 'lancamento-pagpdt';
+  const CHAVE_RASCUNHO = 'lancamento-pagpdt';
+  const TAM_LINHA = 51;
+  const LIMITE_BYTES_FIRESTORE = 1000000;
+
+  // <puro> ---------------------------------------------------------------
+  // Funções sem dependência de tela (testáveis isoladamente)
+  function r2(n){ return Math.round((n + (n >= 0 ? 1 : -1) * 1e-9) * 100) / 100; }
+  function parseNumero(v){
+    if(v == null || v === '') return null;
+    if(typeof v === 'number') return Number.isFinite(v) ? v : null;
+    let s = String(v).trim();
+    const negativo = /^\(.*\)$/.test(s) || /-/.test(s);
+    s = s.replace(/[^\d,.]/g, '');
+    if(!s) return null;
+    if(s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, '');
+    const n = parseFloat(s);
+    if(Number.isNaN(n)) return null;
+    return negativo ? -Math.abs(n) : n;
+  }
+  function normTxt(s){
+    return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  }
+  // Matrícula: só dígitos e "X" (dígito verificador), sem zeros à esquerda
+  function normMat(m){ return String(m == null ? '' : m).toUpperCase().replace(/[^0-9X]/g, '').replace(/^0+(?=.)/, ''); }
+  function matValida(k){ return /^\d+[\dX]$/.test(k) && k.length <= 8; }
+  // 17281830 → 1.728.183-0
+  function matFmt(m){
+    const s = normMat(m);
+    if(!matValida(s)) return String(m == null ? '' : m).trim();
+    return s.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + s.slice(-1);
+  }
+  // 8 posições com zeros à esquerda (o "X" é mantido)
+  function mat8(m){
+    const s = normMat(m).padStart(8, '0');
+    return /^\d{7}[\dX]$/.test(s) ? s : null;
+  }
+  function valorLinha(horas, valorHora){ return (horas > 0 && valorHora > 0) ? r2(horas * valorHora) : 0; }
+  // cab = {empresa, pedido, ano, natureza} já com zeros à esquerda; ref = "AAAA-MM"
+  function montarLinhasPagpdt(linhas, cfg, cab){
+    const saida = [], problemas = [];
+    let somaCentavos = 0;
+    const refIni = String(cfg.refIni || '').replace('-', '');
+    const refFin = String(cfg.refFin || '').replace('-', '');
+    const ordenadas = [...linhas].sort((a, b) => (mat8(a.matricula) || '').localeCompare(mat8(b.matricula) || ''));
+    ordenadas.forEach(l => {
+      const ident = `${matFmt(l.matricula)} ${l.nome || ''}`.trim();
+      const horas = Number(l.horas) || 0;
+      if(horas <= 0){ problemas.push(`${ident}: sem horas — não incluído`); return; }
+      const m = mat8(l.matricula);
+      if(!m){ problemas.push(`${ident}: matrícula inválida para o leiaute (8 posições) — não incluído`); return; }
+      const centavos = Math.round(valorLinha(horas, cfg.valorHora) * 100);
+      const valor = String(centavos);
+      if(valor.length > 11){ problemas.push(`${ident}: valor acima de 11 dígitos — não incluído`); return; }
+      const linha = cab.empresa + cab.pedido + cab.ano + m + cab.natureza + refIni + refFin + cfg.codigo + valor.padStart(11, '0');
+      if(linha.length !== TAM_LINHA) throw new Error(`Linha com ${linha.length} caracteres (${ident})`);
+      saida.push(linha);
+      somaCentavos += centavos;
+    });
+    return { linhas: saida, problemas, soma: somaCentavos / 100 };
+  }
+  // Relação de servidores: matriz (linhas × colunas) → [{matricula, nome, cpf}]
+  function interpretarRelacao(matriz){
+    let iCab = -1;
+    for(let i = 0; i < Math.min(matriz.length, 60); i++){
+      const l = (matriz[i] || []).map(normTxt);
+      if(l.some(h => /^MATRIC/.test(h)) && l.some(h => /NOME/.test(h))){ iCab = i; break; }
+    }
+    let cM = 0, cN = 1, cC = -1;
+    if(iCab >= 0){
+      const cab = (matriz[iCab] || []).map(normTxt);
+      cM = cab.findIndex(h => /^MATRIC/.test(h));
+      cN = cab.findIndex(h => /NOME/.test(h));
+      cC = cab.findIndex(h => /^CPF/.test(h));
+    }
+    const lista = [], vistos = new Set();
+    let ignoradas = 0, duplicadas = 0;
+    for(let i = iCab + 1; i < matriz.length; i++){
+      const r = matriz[i] || [];
+      const m = r[cM] == null ? '' : String(r[cM]).trim();
+      const n = r[cN] == null ? '' : String(r[cN]).trim();
+      if(!m && !n) continue;
+      const k = normMat(m);
+      if(!matValida(k) || !n){ ignoradas++; continue; }
+      if(vistos.has(k)){ duplicadas++; continue; }
+      vistos.add(k);
+      lista.push({ matricula: k, nome: normTxt(n), cpf: cC >= 0 && r[cC] != null ? String(r[cC]).trim() : '' });
+    }
+    return { lista, ignoradas, duplicadas, comCabecalho: iCab >= 0 };
+  }
+  // Localiza servidor pela matrícula ou pelo nome (exato ou parte única)
+  function resolverServidor(texto, servidores, indice){
+    const t = String(texto || '').trim();
+    if(!t) return { erro: 'Informe a matrícula ou o nome.' };
+    const parte = t.split(' — ')[0].trim();
+    if(/\d/.test(parte) && /^[\d.\-\s\/xX]+$/.test(parte)){
+      const k = normMat(parte);
+      if(!matValida(k)) return { erro: `Matrícula “${parte}” inválida.` };
+      const s = indice.get(k);
+      return s ? { servidor: s } : { naoEncontrada: k };
+    }
+    const n = normTxt(t.includes(' — ') ? t.split(' — ').slice(1).join(' — ') : t);
+    const exatos = servidores.filter(s => s.nome === n);
+    if(exatos.length === 1) return { servidor: exatos[0] };
+    const parciais = servidores.filter(s => s.nome.includes(n));
+    if(parciais.length === 1) return { servidor: parciais[0] };
+    if(parciais.length > 1) return { erro: `${parciais.length} servidores contêm “${t}” — seja mais específico ou use a matrícula.` };
+    return { erro: `“${t}” não encontrado na relação de servidores.` };
+  }
+  // </puro> --------------------------------------------------------------
+
+  const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const moeda = (n) => (n == null || Number.isNaN(n)) ? '' : fmtBRL.format(n);
+  const numBR = (n, casas) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: 2 });
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function refBR(ref){ return /^\d{4}-\d{2}$/.test(ref || '') ? `${ref.slice(5, 7)}/${ref.slice(0, 4)}` : '—'; }
+  let toastTimer = null;
+  function aviso(msg, ms){
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('visivel');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('visivel'), ms || 3800);
+  }
+
+  // =====================================================================
+  // Estado
+  // =====================================================================
+  function abaVazia(){ return { refIni: '', refFin: '', valorHora: VALOR_HORA_PADRAO, linhas: [] }; }
+  const estado = {
+    abaAtiva: CODIGOS[0],
+    cab: { empresa: '', pedido: '', ano: '', natureza: '' },
+    relacao: { arquivo: '', importadoEm: '', servidores: [] },
+    abas: Object.fromEntries(CODIGOS.map(c => [c, abaVazia()]))
+  };
+  let indice = new Map();
+  let usuarioEmail = '';
+  let editandoId = null;
+  let modoEdicaoHistorico = false;
+  const aba = () => estado.abas[estado.abaAtiva];
+
+  // =====================================================================
+  // Relação de servidores
+  // =====================================================================
+  function reconstruirIndice(){
+    indice = new Map(estado.relacao.servidores.map(s => [s.matricula, s]));
+    $('listaServidores').innerHTML = estado.relacao.servidores
+      .map(s => `<option value="${esc(matFmt(s.matricula) + ' — ' + s.nome)}"></option>`).join('');
+    const r = estado.relacao;
+    $('infoRelacao').textContent = r.servidores.length
+      ? `${r.servidores.length.toLocaleString('pt-BR')} servidor(es) na relação${r.arquivo ? ` · ${r.arquivo}` : ''}${r.importadoEm ? ` · importada em ${r.importadoEm}` : ''}`
+      : 'Nenhuma relação importada — a busca por nome fica indisponível.';
+  }
+
+  async function importarRelacao(arquivo){
+    if(!arquivo) return;
+    if(typeof XLSX === 'undefined'){ aviso('Biblioteca de planilhas não carregou. Verifique a conexão e recarregue a página.'); return; }
+    try{
+      const buffer = await arquivo.arrayBuffer();
+      let wb;
+      if(/\.(csv|txt)$/i.test(arquivo.name)){
+        let texto = new TextDecoder('utf-8').decode(buffer);
+        if(texto.includes('�')) texto = new TextDecoder('windows-1252').decode(buffer);
+        texto = texto.replace(/^﻿/, '');
+        const primeira = texto.split(/\r?\n/).find(l => /MATR/i.test(l)) || texto.split(/\r?\n/)[0] || '';
+        const contar = (c) => primeira.split(c).length - 1;
+        const fs = [';', '\t', ','].sort((a, b) => contar(b) - contar(a))[0];
+        wb = XLSX.read(texto, { type: 'string', FS: fs, raw: true });
+      }else{
+        wb = XLSX.read(buffer, { type: 'array' });
+      }
+      let melhor = null;
+      for(const nomeAba of wb.SheetNames){
+        const matriz = XLSX.utils.sheet_to_json(wb.Sheets[nomeAba], { header: 1, raw: false, defval: null });
+        const res = interpretarRelacao(matriz);
+        if(!melhor || res.lista.length > melhor.lista.length) melhor = res;
+        if(res.comCabecalho && res.lista.length) break;
+      }
+      if(!melhor || !melhor.lista.length) throw new Error('Nenhum servidor encontrado. A planilha precisa ter as colunas MATRÍCULA e NOME.');
+      if(estado.relacao.servidores.length &&
+        !window.confirm(`Substituir a relação atual (${estado.relacao.servidores.length} servidores) por ${melhor.lista.length} servidores de “${arquivo.name}”?`)) return;
+      estado.relacao = { arquivo: arquivo.name, importadoEm: new Date().toLocaleString('pt-BR'), servidores: melhor.lista };
+      reconstruirIndice();
+      // Atualiza nomes das listas já montadas com a nova relação
+      CODIGOS.forEach(c => estado.abas[c].linhas.forEach(l => { const s = indice.get(normMat(l.matricula)); if(s){ l.nome = s.nome; l.foraRelacao = false; } else l.foraRelacao = true; }));
+      renderizar(); agendarRascunho();
+      aviso(`${melhor.lista.length} servidor(es) carregado(s)` +
+        (melhor.duplicadas ? ` · ${melhor.duplicadas} duplicado(s) ignorado(s)` : '') +
+        (melhor.ignoradas ? ` · ${melhor.ignoradas} linha(s) sem matrícula/nome válidos` : '') + '.', 6000);
+    }catch(err){
+      console.error(err);
+      aviso('Não foi possível importar: ' + err.message, 7000);
+    }
+  }
+
+  function baixarModeloRelacao(){
+    if(typeof XLSX === 'undefined') return aviso('Biblioteca de planilhas não carregou.');
+    const ws = XLSX.utils.aoa_to_sheet([['MATRÍCULA', 'NOME', 'CPF'], ['1728183-0', 'NOME DO SERVIDOR', '000.000.000-00']]);
+    ws['!cols'] = [{ wch: 14 }, { wch: 45 }, { wch: 16 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Servidores');
+    XLSX.writeFile(wb, 'Modelo_relacao_servidores_IBRAM.xlsx');
+  }
+
+  // =====================================================================
+  // Inclusão de servidores na lista do código
+  // =====================================================================
+  function incluirNaLista(servidor, horas, opcoes){
+    opcoes = opcoes || {};
+    const lista = aba().linhas;
+    const k = servidor.matricula;
+    const existente = lista.find(l => normMat(l.matricula) === k);
+    if(existente){
+      if(opcoes.somarDuplicado){ existente.horas = r2((Number(existente.horas) || 0) + (horas || 0)); return 'somado'; }
+      return 'duplicado';
+    }
+    lista.push({ matricula: k, nome: servidor.nome || '', horas: horas || 0, foraRelacao: !!servidor.foraRelacao });
+    return 'incluido';
+  }
+
+  function incluirDaBarra(){
+    const busca = $('buscaServidor'), inpH = $('horasNovo');
+    const res = resolverServidor(busca.value, estado.relacao.servidores, indice);
+    let servidor = res.servidor;
+    if(res.erro){ aviso(res.erro, 5000); busca.focus(); return; }
+    if(res.naoEncontrada){
+      if(!window.confirm(`A matrícula ${matFmt(res.naoEncontrada)} não consta na relação de servidores.\n\nIncluir assim mesmo (sem nome)?`)) return;
+      servidor = { matricula: res.naoEncontrada, nome: '', foraRelacao: true };
+    }
+    const horas = parseNumero(inpH.value);
+    if(inpH.value.trim() && (horas == null || horas < 0)){ aviso('Quantidade de horas inválida.'); inpH.focus(); return; }
+    const r = incluirNaLista(servidor, horas || 0);
+    if(r === 'duplicado'){
+      aviso(`${matFmt(servidor.matricula)} já está na lista do código ${estado.abaAtiva} — ajuste as horas na tabela.`, 5000);
+      renderizarTabela();
+      const inp = $('tbody').querySelector(`tr[data-mat="${servidor.matricula}"] input.horas`);
+      if(inp){ inp.focus(); inp.select(); }
+      return;
+    }
+    busca.value = ''; inpH.value = '';
+    renderizar(); agendarRascunho();
+    busca.focus();
+  }
+
+  function processarColar(){
+    const linhas = $('textoColar').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const log = [];
+    let ok = 0, somados = 0;
+    linhas.forEach((txt, i) => {
+      // último "token" numérico = horas; o resto = matrícula ou nome
+      const m = txt.match(/^(.*?)[\s;\t]+(-?\d+(?:[.,]\d+)?)\s*$/);
+      const chave = m ? m[1].replace(/[;\t]+$/, '').trim() : txt;
+      const horas = m ? parseNumero(m[2]) : 0;
+      const res = resolverServidor(chave, estado.relacao.servidores, indice);
+      if(res.erro){ log.push(`Linha ${i + 1} (“${txt}”): ${res.erro}`); return; }
+      if(res.naoEncontrada){ log.push(`Linha ${i + 1}: matrícula ${matFmt(res.naoEncontrada)} não consta na relação — não incluída.`); return; }
+      if(horas == null || horas < 0){ log.push(`Linha ${i + 1}: horas inválidas.`); return; }
+      const r = incluirNaLista(res.servidor, horas, { somarDuplicado: true });
+      if(r === 'somado'){ somados++; log.push(`Linha ${i + 1}: ${matFmt(res.servidor.matricula)} já estava na lista — horas somadas.`); }
+      else ok++;
+    });
+    const pre = $('resultadoColar');
+    pre.textContent = `${ok} incluído(s)${somados ? `, ${somados} somado(s)` : ''}${log.length ? `\n\n${log.join('\n')}` : ''}`;
+    pre.hidden = false;
+    if(ok || somados){ $('textoColar').value = log.length ? $('textoColar').value : ''; renderizar(); agendarRascunho(); }
+  }
+
+  // =====================================================================
+  // Renderização
+  // =====================================================================
+  function totaisAba(a){
+    const horas = r2(a.linhas.reduce((s, l) => s + (Number(l.horas) || 0), 0));
+    const valor = r2(a.linhas.reduce((s, l) => s + valorLinha(Number(l.horas) || 0, a.valorHora), 0));
+    return { qtd: a.linhas.length, horas, valor, semHoras: a.linhas.filter(l => !(Number(l.horas) > 0)).length };
+  }
+
+  function renderizarAbas(){
+    $('abas').innerHTML = CODIGOS.map(c => `<button type="button" class="aba${c === estado.abaAtiva ? ' ativa' : ''}" data-codigo="${c}" role="tab">Código ${c}<span class="cont">${estado.abas[c].linhas.length}</span></button>`).join('');
+  }
+
+  function renderizarResumo(){
+    const a = aba(), t = totaisAba(a);
+    $('resumoAba').innerHTML = `
+      <div class="resumo-card"><div class="rot">Servidores na lista</div><div class="num">${t.qtd}</div></div>
+      <div class="resumo-card"><div class="rot">Horas executadas</div><div class="num">${numBR(t.horas)}</div></div>
+      <div class="resumo-card"><div class="rot">Referência</div><div class="num" style="font-size:1.05rem;">${refBR(a.refIni)} a ${refBR(a.refFin)}</div></div>
+      <div class="resumo-card destaque"><div class="rot">Valor total — código ${estado.abaAtiva}</div><div class="num">${moeda(t.valor)}</div></div>`;
+    const totTr = $('tbody').querySelector('tr.total');
+    if(totTr){
+      totTr.querySelector('[data-tot="horas"]').textContent = numBR(t.horas);
+      totTr.querySelector('[data-tot="valor"]').textContent = moeda(t.valor);
+    }
+    $('abas').querySelectorAll('.aba').forEach(b => { b.querySelector('.cont').textContent = estado.abas[b.dataset.codigo].linhas.length; });
+  }
+
+  function renderizarTabela(){
+    const a = aba();
+    if(!a.linhas.length){
+      $('tbody').innerHTML = `<tr><td colspan="6" class="vazio">Nenhum servidor na lista do código ${estado.abaAtiva}. Informe a matrícula ou o nome acima e clique em “+ Incluir”.</td></tr>`;
+      return;
+    }
+    const t = totaisAba(a);
+    $('tbody').innerHTML = a.linhas.map((l, i) => {
+      const h = Number(l.horas) || 0;
+      return `<tr data-mat="${esc(l.matricula)}">
+        <td class="mono">${i + 1}</td>
+        <td class="mono">${esc(matFmt(l.matricula))}</td>
+        <td>${esc(l.nome) || '—'}${l.foraRelacao ? '<span class="tag alerta" title="Matrícula não consta na relação de servidores importada">fora da relação</span>' : ''}</td>
+        <td class="num"><input class="horas${h > 0 ? '' : ' invalido'}" inputmode="decimal" value="${esc(h ? numBR(h) : '')}" placeholder="0"></td>
+        <td class="num" data-valor>${moeda(valorLinha(h, a.valorHora))}</td>
+        <td style="text-align:right;"><button type="button" class="icon-btn del" data-excluir title="Retirar da lista">🗑</button></td>
+      </tr>`;
+    }).join('') + `<tr class="total"><td colspan="3">TOTAL — ${t.qtd} servidor(es)</td><td class="num" data-tot="horas">${numBR(t.horas)}</td><td class="num" data-tot="valor">${moeda(t.valor)}</td><td></td></tr>`;
+  }
+
+  function renderizarParametrosAba(){
+    const a = aba();
+    $('tituloAba').textContent = `Código ${estado.abaAtiva} — lista de lançamento`;
+    $('refIni').value = a.refIni || '';
+    $('refFin').value = a.refFin || '';
+    $('valorHora').value = numBR(a.valorHora, 2);
+    $('btnGerarTxt').textContent = `Gerar bloco de notas (TXT) — código ${estado.abaAtiva}`;
+  }
+
+  function renderizarExemplo(){
+    const c = lerCab(false), a = aba();
+    const ref = (v) => (v || 'AAAA-MM').replace('-', '');
+    $('exemploLinha').textContent = 'Exemplo de linha: ' + c.empresa + c.pedido + c.ano + '17281830' + c.natureza + ref(a.refIni) + ref(a.refFin) + estado.abaAtiva +
+      String(Math.round(valorLinha(10, a.valorHora) * 100)).padStart(11, '0') + '   (matrícula 1.728.183-0, 10 h)';
+  }
+
+  function renderizar(){
+    renderizarAbas();
+    renderizarParametrosAba();
+    renderizarTabela();
+    renderizarResumo();
+    renderizarExemplo();
+  }
+
+  // =====================================================================
+  // Cabeçalho fixo e geração do TXT
+  // =====================================================================
+  function lerCab(marcar){
+    const campos = [
+      { id: 'ppEmpresa', chave: 'empresa', nome: 'Nº da empresa', tam: 3 },
+      { id: 'ppPedido', chave: 'pedido', nome: 'Nº do PAGPDT', tam: 6 },
+      { id: 'ppAno', chave: 'ano', nome: 'Ano', tam: 4, exato: true },
+      { id: 'ppNatureza', chave: 'natureza', nome: 'Natureza', tam: 2 }
+    ];
+    const erros = [], cab = {};
+    campos.forEach(c => {
+      const inp = $(c.id);
+      const v = inp.value.replace(/\D/g, '');
+      const invalido = !v || v.length > c.tam || (c.exato && !/^(19|20)\d\d$/.test(v));
+      if(marcar) inp.classList.toggle('invalido', invalido);
+      if(invalido) erros.push(c.exato ? `${c.nome} (4 dígitos)` : `${c.nome} (até ${c.tam} dígitos)`);
+      cab[c.chave] = v ? v.padStart(c.tam, '0') : '0'.repeat(c.tam).replace(/0/g, '_');
+    });
+    cab.erros = erros;
+    return cab;
+  }
+
+  function baixarTexto(texto, nome){
+    const blob = new Blob([texto], { type: 'text/plain;charset=us-ascii' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  function gerarTxt(){
+    const cab = lerCab(true);
+    const a = aba(), codigo = estado.abaAtiva;
+    const erros = [...cab.erros];
+    const refOk = (r) => /^\d{4}-(0[1-9]|1[0-2])$/.test(r || '');
+    $('refIni').classList.toggle('invalido', !refOk(a.refIni));
+    $('refFin').classList.toggle('invalido', !refOk(a.refFin));
+    if(!refOk(a.refIni)) erros.push('Referência inicial');
+    if(!refOk(a.refFin)) erros.push('Referência final');
+    if(refOk(a.refIni) && refOk(a.refFin) && a.refFin < a.refIni) erros.push('Referência final anterior à inicial');
+    if(!(a.valorHora > 0)) erros.push('Valor da hora');
+    if(!a.linhas.length) erros.push(`Lista do código ${codigo} vazia`);
+    if(erros.length){ aviso('Corrija antes de gerar o TXT: ' + erros.join(' · '), 7000); return; }
+    try{
+      const arq = montarLinhasPagpdt(a.linhas, { codigo, refIni: a.refIni, refFin: a.refFin, valorHora: a.valorHora }, cab);
+      if(!arq.linhas.length){ window.alert(`Nenhuma linha válida para o código ${codigo}.\n\n- ` + arq.problemas.join('\n- ')); return; }
+      if(arq.problemas.length && !window.confirm(`${arq.problemas.length} servidor(es) ficarão FORA do arquivo:\n\n- ${arq.problemas.slice(0, 20).join('\n- ')}${arq.problemas.length > 20 ? `\n… e mais ${arq.problemas.length - 20}` : ''}\n\nGerar mesmo assim?`)) return;
+      const nome = `PAGPDT_${cab.empresa}_${cab.pedido}_${cab.ano}_${codigo}.txt`;
+      baixarTexto(arq.linhas.join('\r\n') + '\r\n', nome);
+      aviso(`${nome}: ${arq.linhas.length} linha(s) · total ${moeda(arq.soma)}`, 7000);
+    }catch(err){
+      console.error(err);
+      aviso('Erro ao gerar TXT: ' + err.message, 7000);
+    }
+  }
+
+  // =====================================================================
+  // Excel (aba ativa)
+  // =====================================================================
+  function exportarExcel(){
+    if(typeof XLSX === 'undefined') return aviso('Biblioteca de planilhas não carregou.');
+    const a = aba(), codigo = estado.abaAtiva, c = lerCab(false);
+    if(!a.linhas.length) return aviso('Lista vazia.');
+    const aoa = [
+      [`LANÇAMENTO PAGPDT — CÓDIGO ${codigo}`],
+      [`Empresa ${c.empresa} · PAGPDT ${c.pedido}/${c.ano} · Natureza ${c.natureza} · Referência ${refBR(a.refIni)} a ${refBR(a.refFin)} · Valor da hora ${moeda(a.valorHora)}`],
+      [],
+      ['Nº', 'MATRÍCULA', 'NOME', 'HORAS EXECUTADAS', 'VALOR DA HORA (R$)', 'VALOR (R$)']
+    ];
+    const ini = aoa.length + 1;
+    a.linhas.forEach((l, i) => {
+      const r = aoa.length + 1;
+      aoa.push([i + 1, matFmt(l.matricula), l.nome || '', Number(l.horas) || 0, a.valorHora, { f: `D${r}*E${r}`, v: valorLinha(Number(l.horas) || 0, a.valorHora) }]);
+    });
+    const fim = aoa.length;
+    const t = totaisAba(a);
+    aoa.push(['', '', 'TOTAL', { f: `SUM(D${ini}:D${fim})`, v: t.horas }, '', { f: `SUM(F${ini}:F${fim})`, v: t.valor }]);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 45 }, { wch: 12 }, { wch: 14 }, { wch: 15 }];
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }];
+    for(let r = ini; r <= fim + 1; r++){
+      ['D', 'E', 'F'].forEach(col => { const cel = ws[col + r]; if(cel) cel.z = col === 'D' ? '#,##0.00' : '"R$" #,##0.00'; });
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `Código ${codigo}`);
+    XLSX.writeFile(wb, `PAGPDT_${c.pedido.replace(/_/g, '')}_${c.ano.replace(/_/g, '')}_${codigo}.xlsx`);
+  }
+
+  // =====================================================================
+  // Persistência — rascunho (Firestore + IndexedDB) e histórico
+  // =====================================================================
+  function serializar(incluirRelacao){
+    const base = {
+      versao: 1, salvoEm: Date.now(), abaAtiva: estado.abaAtiva,
+      cab: { empresa: $('ppEmpresa').value, pedido: $('ppPedido').value, ano: $('ppAno').value, natureza: $('ppNatureza').value },
+      abas: JSON.parse(JSON.stringify(estado.abas))
+    };
+    if(incluirRelacao) base.relacao = JSON.parse(JSON.stringify(estado.relacao));
+    return base;
+  }
+  function aplicarEstado(s, manterRelacao){
+    if(!s) return;
+    const c = s.cab || {};
+    $('ppEmpresa').value = c.empresa || ''; $('ppPedido').value = c.pedido || '';
+    $('ppAno').value = c.ano || ''; $('ppNatureza').value = c.natureza || '';
+    CODIGOS.forEach(cod => {
+      const a = (s.abas || {})[cod] || {};
+      estado.abas[cod] = {
+        refIni: a.refIni || '', refFin: a.refFin || '',
+        valorHora: Number(a.valorHora) > 0 ? Number(a.valorHora) : VALOR_HORA_PADRAO,
+        linhas: (a.linhas || []).map(l => ({ matricula: normMat(l.matricula), nome: l.nome || '', horas: Number(l.horas) || 0, foraRelacao: !!l.foraRelacao }))
+      };
+    });
+    if(!manterRelacao && s.relacao) estado.relacao = { arquivo: s.relacao.arquivo || '', importadoEm: s.relacao.importadoEm || '', servidores: s.relacao.servidores || [] };
+    if(CODIGOS.includes(s.abaAtiva)) estado.abaAtiva = s.abaAtiva;
+    reconstruirIndice();
+    renderizar();
+  }
+
+  const IDB_NOME = 'portal-acertos', IDB_LOJA = 'rascunhos', IDB_CHAVE = 'lancamento-pagpdt';
+  function idbAbrir(){
+    return new Promise((ok, falha) => {
+      try{
+        const req = indexedDB.open(IDB_NOME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_LOJA);
+        req.onsuccess = () => ok(req.result);
+        req.onerror = () => falha(req.error);
+      }catch(e){ falha(e); }
+    });
+  }
+  async function idbGravar(valor){
+    const db = await idbAbrir();
+    await new Promise((ok, falha) => { const tx = db.transaction(IDB_LOJA, 'readwrite'); tx.objectStore(IDB_LOJA).put(valor, IDB_CHAVE); tx.oncomplete = ok; tx.onerror = () => falha(tx.error); });
+    db.close();
+  }
+  async function idbLer(){
+    const db = await idbAbrir();
+    const v = await new Promise((ok, falha) => { const tx = db.transaction(IDB_LOJA, 'readonly'); const r = tx.objectStore(IDB_LOJA).get(IDB_CHAVE); r.onsuccess = () => ok(r.result); r.onerror = () => falha(r.error); });
+    db.close();
+    return v || null;
+  }
+
+  let timerRascunho = null;
+  function agendarRascunho(){
+    if(modoEdicaoHistorico) return;
+    $('indicadorRascunho').textContent = 'Salvando rascunho…';
+    clearTimeout(timerRascunho);
+    timerRascunho = setTimeout(async () => {
+      const dados = serializar(true);
+      try{ await idbGravar(dados); }catch(e){ console.warn('Cópia local não gravada:', e); }
+      if(!fb){ $('indicadorRascunho').textContent = 'Rascunho guardado neste navegador (banco de dados indisponível).'; return; }
+      try{
+        if(new Blob([JSON.stringify(dados)]).size > LIMITE_BYTES_FIRESTORE){
+          $('indicadorRascunho').textContent = 'Dados acima do limite de 1 MB do banco: rascunho guardado só neste navegador.';
+          return;
+        }
+        await salvarEstadoModulo(CHAVE_RASCUNHO, dados);
+        $('indicadorRascunho').textContent = `Rascunho salvo automaticamente às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
+      }catch(err){
+        $('indicadorRascunho').textContent = 'Não foi possível salvar o rascunho: ' + err.message;
+      }
+    }, 900);
+  }
+
+  async function carregarRascunho(){
+    let doBanco = null, local = null;
+    try{ doBanco = await obterEstadoModulo(CHAVE_RASCUNHO); }catch(e){ /* sem banco */ }
+    try{ local = await idbLer(); }catch(e){ /* sem IndexedDB */ }
+    const escolhido = (local && (!doBanco || (local.salvoEm || 0) >= (doBanco.salvoEm || 0))) ? local : doBanco;
+    if(escolhido){
+      aplicarEstado(escolhido, false);
+      $('indicadorRascunho').textContent = `Rascunho ${escolhido === local ? 'deste navegador' : 'da sua conta'} carregado — os dados ficam salvos automaticamente.`;
+    }else{
+      reconstruirIndice(); renderizar();
+    }
+  }
+
+  async function salvarHistorico(){
+    const cab = lerCab(true);
+    if(cab.erros.length){ aviso('Preencha os dados fixos: ' + cab.erros.join(' · '), 6000); return; }
+    const resumo = CODIGOS.map(c => ({ codigo: c, ...totaisAba(estado.abas[c]) }));
+    const totalGeral = r2(resumo.reduce((s, x) => s + x.valor, 0));
+    if(!resumo.some(x => x.qtd)){ aviso('Nenhum código com servidores na lista.'); return; }
+    const dados = JSON.parse(JSON.stringify({
+      ...serializar(false),
+      titulo: `PAGPDT ${cab.pedido}/${cab.ano} — empresa ${cab.empresa} — natureza ${cab.natureza}`,
+      competenciaLabel: CODIGOS.map(c => estado.abas[c].refIni).filter(Boolean).map(refBR)[0] || '',
+      resumoCodigos: resumo,
+      totalLinhas: resumo.reduce((s, x) => s + x.qtd, 0),
+      totalServidores: new Set(CODIGOS.flatMap(c => estado.abas[c].linhas.map(l => l.matricula))).size,
+      totalAtualizado: totalGeral,
+      totalFinal: moeda(totalGeral)
+    }));
+    $('btnSalvar').disabled = true;
+    try{
+      if(editandoId){ await atualizarAcerto(editandoId, TIPO_ACERTO, dados); aviso('Registro do histórico atualizado.'); }
+      else{ editandoId = await salvarAcerto(TIPO_ACERTO, dados); aviso('Salvo no histórico.'); }
+    }catch(err){
+      aviso('Erro ao salvar: ' + err.message, 6000);
+    }finally{
+      $('btnSalvar').disabled = false;
+    }
+  }
+
+  async function carregarParaEdicao(id){
+    await carregarRascunho(); // traz a relação de servidores
+    try{
+      const reg = await buscarAcerto(id);
+      if(!reg || !reg.dados){ aviso('Registro não encontrado.'); return; }
+      editandoId = id;
+      modoEdicaoHistorico = true;
+      aplicarEstado(reg.dados, true);
+      const av = $('avisoEdicao');
+      av.innerHTML = `Editando registro do histórico: <strong>${esc(reg.dados.titulo || id)}</strong>. Alterações só são gravadas ao clicar em “Salvar no histórico”.`;
+      av.hidden = false;
+      $('indicadorRascunho').textContent = 'Modo edição — o rascunho automático está pausado.';
+    }catch(err){
+      aviso('Erro ao carregar registro: ' + err.message, 6000);
+    }
+  }
+
+  // =====================================================================
+  // Eventos
+  // =====================================================================
+  const dz = $('dropzone'), inputRelacao = $('inputRelacao');
+  dz.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); inputRelacao.click(); } });
+  inputRelacao.addEventListener('change', () => { importarRelacao(inputRelacao.files[0]); inputRelacao.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('arrastando'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('arrastando'); }));
+  dz.addEventListener('drop', (e) => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) importarRelacao(f); });
+  $('btnModeloRelacao').addEventListener('click', baixarModeloRelacao);
+  $('btnLimparRelacao').addEventListener('click', () => {
+    if(!estado.relacao.servidores.length || !window.confirm('Remover a relação de servidores? As listas dos códigos são mantidas.')) return;
+    estado.relacao = { arquivo: '', importadoEm: '', servidores: [] };
+    reconstruirIndice(); agendarRascunho();
+  });
+
+  ['ppEmpresa', 'ppPedido', 'ppAno', 'ppNatureza'].forEach(id => $(id).addEventListener('input', () => {
+    const so = $(id).value.replace(/\D/g, '');
+    if(so !== $(id).value) $(id).value = so;
+    $(id).classList.remove('invalido');
+    renderizarExemplo(); agendarRascunho();
+  }));
+
+  $('abas').addEventListener('click', (e) => {
+    const b = e.target.closest('.aba');
+    if(!b || b.dataset.codigo === estado.abaAtiva) return;
+    estado.abaAtiva = b.dataset.codigo;
+    renderizar(); agendarRascunho();
+  });
+
+  $('refIni').addEventListener('change', () => {
+    const a = aba(); a.refIni = $('refIni').value;
+    if(a.refIni && (!a.refFin || a.refFin < a.refIni)) a.refFin = a.refIni; // atalho: mesma competência
+    $('refIni').classList.remove('invalido');
+    renderizarParametrosAba(); renderizarResumo(); renderizarExemplo(); agendarRascunho();
+  });
+  $('refFin').addEventListener('change', () => {
+    aba().refFin = $('refFin').value; $('refFin').classList.remove('invalido');
+    renderizarResumo(); renderizarExemplo(); agendarRascunho();
+  });
+  $('valorHora').addEventListener('change', () => {
+    const v = parseNumero($('valorHora').value);
+    if(v == null || v <= 0){ aviso('Valor da hora inválido.'); $('valorHora').value = numBR(aba().valorHora, 2); return; }
+    aba().valorHora = r2(v);
+    renderizar(); agendarRascunho();
+  });
+
+  $('btnIncluir').addEventListener('click', incluirDaBarra);
+  $('buscaServidor').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); $('horasNovo').focus(); } });
+  $('horasNovo').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); incluirDaBarra(); } });
+
+  $('tbody').addEventListener('input', (e) => {
+    const inp = e.target.closest('input.horas');
+    if(!inp) return;
+    const tr = inp.closest('tr');
+    const l = aba().linhas.find(x => x.matricula === tr.dataset.mat);
+    if(!l) return;
+    const v = parseNumero(inp.value);
+    const valido = inp.value.trim() === '' || (v != null && v >= 0);
+    l.horas = valido && v ? v : 0;
+    inp.classList.toggle('invalido', !(l.horas > 0));
+    tr.querySelector('[data-valor]').textContent = moeda(valorLinha(l.horas, aba().valorHora));
+    renderizarResumo(); agendarRascunho();
+  });
+  $('tbody').addEventListener('focusout', (e) => {
+    const inp = e.target.closest('input.horas');
+    if(inp){ const v = parseNumero(inp.value); if(v != null && v > 0) inp.value = numBR(v); }
+  });
+  $('tbody').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-excluir]');
+    if(!b) return;
+    const mat = b.closest('tr').dataset.mat;
+    aba().linhas = aba().linhas.filter(x => x.matricula !== mat);
+    renderizar(); agendarRascunho();
+  });
+
+  $('btnGerarTxt').addEventListener('click', gerarTxt);
+  $('btnExcel').addEventListener('click', exportarExcel);
+  $('btnLimparAba').addEventListener('click', () => {
+    if(!aba().linhas.length || !window.confirm(`Remover todos os servidores da lista do código ${estado.abaAtiva}?`)) return;
+    aba().linhas = [];
+    renderizar(); agendarRascunho();
+  });
+  $('btnSalvar').addEventListener('click', salvarHistorico);
+
+  $('btnColar').addEventListener('click', () => { $('resultadoColar').hidden = true; $('tituloColar').textContent = `Colar lista — código ${estado.abaAtiva}`; $('modalColar').classList.add('aberto'); setTimeout(() => $('textoColar').focus(), 50); });
+  $('btnProcessarColar').addEventListener('click', processarColar);
+  document.querySelectorAll('.modal-fundo').forEach(m => m.addEventListener('click', (e) => { if(e.target === m || e.target.hasAttribute('data-fechar')) m.classList.remove('aberto'); }));
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') document.querySelectorAll('.modal-fundo').forEach(m => m.classList.remove('aberto')); });
+
+  // =====================================================================
+  // Inicialização
+  // =====================================================================
+  if(location.protocol === 'file:') $('avisoArquivo').hidden = false;
+  reconstruirIndice();
+  renderizar();
+
+  (async () => {
+    const dot = $('conn-dot'), text = $('conn-text');
+    try{
+      fb = await import('../assets/firebase-init.js');
+    }catch(err){
+      console.error(err);
+      text.textContent = 'banco de dados indisponível — salvar no histórico desativado';
+      await carregarRascunho();
+      return;
+    }
+    fb.checkConnection().then((ok) => {
+      if(ok){ dot.classList.add('ok'); text.textContent = 'conectado ao banco de dados'; }
+      else text.textContent = 'sem conexão — configure assets/firebase-config.js';
+    });
+    fb.observarLogin((u) => {
+      if(u){ usuarioEmail = u.email || ''; $('login-info').style.display = 'flex'; $('login-text').textContent = u.email; }
+    });
+    $('btn-sair').addEventListener('click', async (e) => { e.preventDefault(); await fb.logout(); window.location.reload(); });
+    fb.exigirLogin(async () => {
+      const id = new URLSearchParams(location.search).get('editar');
+      if(id) await carregarParaEdicao(id);
+      else await carregarRascunho();
+    });
+  })();
+
+  // Exposto apenas para testes automatizados
+  window.__pagpdt = { montarLinhasPagpdt, interpretarRelacao, resolverServidor, mat8, matFmt, estado };
+</script>
+</body>
+</html>
