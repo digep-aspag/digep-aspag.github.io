@@ -103,6 +103,15 @@
   .barra-inclusao{ display:grid; grid-template-columns:minmax(240px,1fr) repeat(var(--ncampos,1),130px) auto auto; gap:0.6rem; align-items:end; margin-top:1rem; padding:0.8rem; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   @media(max-width:860px){ .barra-inclusao{ grid-template-columns:1fr; } }
 
+  /* lista de sugestões da busca de servidor */
+  .busca-wrap{ position:relative; }
+  .sugestoes{ position:absolute; left:0; right:0; top:100%; margin-top:2px; z-index:40; background:#fff; border:1px solid var(--pdt-borda); border-radius:6px; box-shadow:0 8px 22px -8px rgba(15,42,61,0.35); max-height:300px; overflow:auto; list-style:none; padding:0.2rem 0; }
+  .sugestoes[hidden]{ display:none; }
+  .sugestoes li{ display:flex; gap:0.7rem; padding:0.4rem 0.7rem; font-size:0.84rem; cursor:pointer; }
+  .sugestoes li .m{ font-family:'IBM Plex Mono',monospace; color:var(--pdt-escuro); min-width:6.5rem; }
+  .sugestoes li.ativa, .sugestoes li:hover{ background:var(--pdt-claro); }
+  .sugestoes li.info{ color:var(--ink-soft); cursor:default; font-size:0.78rem; }
+  .sugestoes li.info:hover{ background:transparent; }
   .resumo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.8rem; margin:1rem 0; }
   .resumo-card{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:0.75rem 1rem; }
   .resumo-card .rot{ font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); font-weight:600; }
@@ -240,7 +249,6 @@
   </div>
 </div>
 
-<datalist id="listaServidores"></datalist>
 
 <!-- Modal: nova aba -->
 <div class="modal-fundo" id="modalNovaAba">
@@ -435,23 +443,54 @@
     return { lista, ignoradas, duplicadas, comCabecalho: iCab >= 0 };
   }
 
+  // Texto digitado é matrícula? (só dígitos, com ou sem ".", "-", "/", espaços e o "X" do dígito verificador)
+  function pareceMatricula(t){ return /\d/.test(t) && /^[\d.\-\s\/xX]+$/.test(t); }
+  // Nome: todas as palavras digitadas precisam aparecer no nome, em qualquer ordem, sem acento
+  function nomeContem(nome, termo){ return normTxt(termo).split(' ').filter(Boolean).every(p => nome.includes(p)); }
+
   function resolverServidor(texto, servidores, indice){
     const t = String(texto || '').trim();
     if(!t) return { erro: 'Informe a matrícula ou o nome.' };
     const parte = t.split(' — ')[0].trim();
-    if(/\d/.test(parte) && /^[\d.\-\s\/xX]+$/.test(parte)){
+    if(pareceMatricula(parte)){
       const k = normMat(parte);
-      if(!matValida(k)) return { erro: `Matrícula “${parte}” inválida.` };
+      if(!k) return { erro: `Matrícula “${parte}” inválida.` };
       const s = indice.get(k);
-      return s ? { servidor: s } : { naoEncontrada: k };
+      if(s) return { servidor: s };
+      // matrícula digitada sem o dígito verificador (ex.: 1728183 → 1.728.183-0)
+      const semDv = servidores.filter(x => x.matricula.slice(0, -1) === k);
+      if(semDv.length === 1) return { servidor: semDv[0] };
+      if(!matValida(k)) return { erro: `Matrícula “${parte}” inválida.` };
+      return { naoEncontrada: k };
     }
     const n = normTxt(t.includes(' — ') ? t.split(' — ').slice(1).join(' — ') : t);
     const exatos = servidores.filter(s => s.nome === n);
     if(exatos.length === 1) return { servidor: exatos[0] };
-    const parciais = servidores.filter(s => s.nome.includes(n));
+    const parciais = servidores.filter(s => nomeContem(s.nome, n));
     if(parciais.length === 1) return { servidor: parciais[0] };
     if(parciais.length > 1) return { erro: `${parciais.length} servidores contêm “${t}” — seja mais específico ou use a matrícula.` };
     return { erro: `“${t}” não encontrado na relação de servidores.` };
+  }
+
+  // Sugestões enquanto digita: matrícula só com números (início da matrícula primeiro) ou partes do nome
+  function buscarSugestoes(texto, servidores, max){
+    const t = String(texto || '').trim();
+    if(!t) return [];
+    const exato = [], semDv = [], inicio = [], meio = [];
+    if(pareceMatricula(t)){
+      const k = normMat(t);
+      if(!k) return [];
+      servidores.forEach(s => {
+        if(s.matricula === k) exato.push(s);
+        else if(s.matricula.slice(0, -1) === k) semDv.push(s);
+        else if(s.matricula.startsWith(k)) inicio.push(s);
+        else if(s.matricula.includes(k)) meio.push(s);
+      });
+    }else{
+      const n = normTxt(t);
+      servidores.forEach(s => { if(s.nome.startsWith(n)) inicio.push(s); else if(nomeContem(s.nome, n)) meio.push(s); });
+    }
+    return exato.concat(semDv, inicio, meio).slice(0, max || 12);
   }
 
   // Normaliza o estado salvo. Formato antigo (versão 1: três listas fixas por código, dados do
@@ -529,8 +568,6 @@
   // =====================================================================
   function reconstruirIndice(){
     indice = new Map(estado.relacao.servidores.map(s => [s.matricula, s]));
-    $('listaServidores').innerHTML = estado.relacao.servidores
-      .map(s => `<option value="${esc(matFmt(s.matricula) + ' — ' + s.nome)}"></option>`).join('');
     const r = estado.relacao;
     $('infoRelacao').textContent = r.servidores.length
       ? `${r.servidores.length.toLocaleString('pt-BR')} servidor(es) na relação${r.arquivo ? ` · ${r.arquivo}` : ''}${r.importadoEm ? ` · importada em ${r.importadoEm}` : ''}`
@@ -638,6 +675,7 @@
   }
   function incluirDaBarra(){
     const a = aba(); if(!a) return;
+    escolherSugestao();
     const busca = $('buscaServidor'), inpH = $('horasNovo'), inpB = $('baseNovo');
     const res = resolverServidor(busca.value, estado.relacao.servidores, indice);
     let servidor = res.servidor;
@@ -746,7 +784,10 @@
       <div class="barra-inclusao" style="--ncampos:${t.usaBase ? 2 : 1};">
         <div class="campo">
           <label for="buscaServidor">Servidor — matrícula ou nome</label>
-          <input type="text" id="buscaServidor" list="listaServidores" autocomplete="off" placeholder="Digite a matrícula ou parte do nome">
+          <div class="busca-wrap">
+            <input type="text" id="buscaServidor" autocomplete="off" placeholder="Matrícula (só números) ou parte do nome" role="combobox" aria-autocomplete="list" aria-controls="sugestoes">
+            <ul class="sugestoes" id="sugestoes" role="listbox" hidden></ul>
+          </div>
         </div>
         ${t.usaBase ? `<div class="campo"><label for="baseNovo">Base de cálculo (R$)</label><input type="text" id="baseNovo" class="mono" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>` : ''}
         <div class="campo"><label for="horasNovo">Horas (h:mm)</label><input type="text" id="horasNovo" class="mono" autocomplete="off" placeholder="7:30"></div>
@@ -1170,9 +1211,58 @@
     if(el.dataset.col === 'horas'){ const h = parseHoras(el.value); if(h > 0) el.value = fmtHoras(h); }
     if(el.dataset.col === 'base'){ const b = parseNumero(el.value); if(b > 0) el.value = numBR(b, 2); }
   });
+  // ---- lista de sugestões da busca de servidor ----
+  let sugestoesAtuais = [], sugestaoAtiva = -1;
+  function mostrarSugestoes(){
+    const ul = $('sugestoes'), inp = $('buscaServidor');
+    if(!ul || !inp) return;
+    const t = inp.value.trim();
+    if(!t || / — /.test(t)){ ul.hidden = true; sugestoesAtuais = []; return; }
+    if(!estado.relacao.servidores.length){
+      ul.innerHTML = '<li class="info">Importe a relação de servidores para usar a busca.</li>'; ul.hidden = false; sugestoesAtuais = []; return;
+    }
+    sugestoesAtuais = buscarSugestoes(t, estado.relacao.servidores, 12);
+    sugestaoAtiva = sugestoesAtuais.length ? 0 : -1;
+    ul.innerHTML = sugestoesAtuais.length
+      ? sugestoesAtuais.map((s, i) => `<li role="option" data-i="${i}" class="${i === 0 ? 'ativa' : ''}"><span class="m">${esc(matFmt(s.matricula))}</span><span>${esc(s.nome)}</span></li>`).join('')
+      : '<li class="info">Nenhum servidor encontrado na relação.</li>';
+    ul.hidden = false;
+  }
+  function marcarSugestao(i){
+    const itens = $('sugestoes').querySelectorAll('li[data-i]');
+    if(!itens.length) return;
+    sugestaoAtiva = (i + itens.length) % itens.length;
+    itens.forEach((li, k) => li.classList.toggle('ativa', k === sugestaoAtiva));
+    itens[sugestaoAtiva].scrollIntoView({ block: 'nearest' });
+  }
+  // Coloca no campo o servidor destacado na lista (se houver) e fecha a lista
+  function escolherSugestao(i){
+    const ul = $('sugestoes'), inp = $('buscaServidor');
+    if(!ul || ul.hidden) return;
+    const s = sugestoesAtuais[i != null ? i : sugestaoAtiva];
+    if(s) inp.value = `${matFmt(s.matricula)} — ${s.nome}`;
+    ul.hidden = true; sugestoesAtuais = [];
+  }
+  painel.addEventListener('input', (e) => { if(e.target.id === 'buscaServidor') mostrarSugestoes(); });
+  painel.addEventListener('mousedown', (e) => {
+    const li = e.target.closest('#sugestoes li[data-i]');
+    if(!li) return;
+    e.preventDefault();
+    escolherSugestao(Number(li.dataset.i));
+    ($('baseNovo') || $('horasNovo')).focus();
+  });
+  painel.addEventListener('focusout', (e) => {
+    if(e.target.id !== 'buscaServidor') return;
+    setTimeout(() => { const ul = $('sugestoes'), inp = $('buscaServidor'); if(ul && document.activeElement !== inp) ul.hidden = true; }, 150);
+  });
   painel.addEventListener('keydown', (e) => {
+    if(e.target.id === 'buscaServidor' && !$('sugestoes').hidden){
+      if(e.key === 'ArrowDown'){ e.preventDefault(); marcarSugestao(sugestaoAtiva + 1); return; }
+      if(e.key === 'ArrowUp'){ e.preventDefault(); marcarSugestao(sugestaoAtiva - 1); return; }
+      if(e.key === 'Escape'){ e.stopPropagation(); $('sugestoes').hidden = true; return; }
+    }
     if(e.key !== 'Enter') return;
-    if(e.target.id === 'buscaServidor'){ e.preventDefault(); ($('baseNovo') || $('horasNovo')).focus(); }
+    if(e.target.id === 'buscaServidor'){ e.preventDefault(); escolherSugestao(); ($('baseNovo') || $('horasNovo')).focus(); }
     else if(e.target.id === 'baseNovo'){ e.preventDefault(); $('horasNovo').focus(); }
     else if(e.target.id === 'horasNovo'){ e.preventDefault(); incluirDaBarra(); }
   });
