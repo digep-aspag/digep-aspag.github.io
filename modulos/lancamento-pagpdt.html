@@ -14,6 +14,7 @@
     --paper:#F6F4EF; --paper-dark:#EAE6DC; --ink:#1C2530; --ink-soft:#62707C; --line:#E4E0D6;
     --green:#2F8F5B; --red:#C1443B; --neg:#dc3545;
     --pdt:#0E7490; --pdt-escuro:#155E75; --pdt-claro:#E6F6FA; --pdt-borda:#B5E1EC;
+    --tipo-it:#0E7490; --tipo-an:#4C1D95; --tipo-he:#9A3412;
   }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif; }
@@ -41,34 +42,37 @@
 
   .conteudo-modulo{ padding:1.8rem 2.2rem 3rem; }
   h2.titulo-pagina{ font-family:'Fraunces',serif; font-weight:600; font-size:1.6rem; margin:0 0 0.3rem; }
-  p.subtitulo-pagina{ margin:0 0 1.1rem; font-size:0.9rem; color:var(--ink-soft); max-width:900px; line-height:1.55; }
+  p.subtitulo-pagina{ margin:0 0 1.1rem; font-size:0.9rem; color:var(--ink-soft); max-width:940px; line-height:1.55; }
   .base-legal{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:0.72rem; background:var(--pdt-claro); color:var(--pdt-escuro); border:1px solid var(--pdt-borda); padding:0.35rem 0.6rem; border-radius:6px; margin-bottom:1.2rem; }
   .indicador-rascunho{ font-size:0.74rem; color:var(--ink-soft); margin:0 0 0.8rem; font-family:'IBM Plex Mono',monospace; }
 
   .aviso{ background:#FFF4E5; border:1px solid #F0C36D; color:#8A5A00; padding:12px 16px; border-radius:8px; font-size:13.5px; line-height:1.5; margin-bottom:16px; }
   .aviso.edicao{ background:var(--pdt-claro); border-color:var(--pdt-borda); color:var(--pdt-escuro); }
 
-  .grade-paineis{ display:grid; grid-template-columns:minmax(320px,1.2fr) minmax(320px,1fr); gap:1rem; margin-bottom:1rem; }
-  @media(max-width:1100px){ .grade-paineis{ grid-template-columns:1fr; } }
-  .painel{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:1rem 1.2rem; }
+  .painel{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:1rem 1.2rem; margin-bottom:1rem; }
   .painel h3{ font-family:'Fraunces',serif; font-size:1.02rem; font-weight:600; margin:0 0 0.8rem; display:flex; align-items:center; gap:0.5rem; }
   .painel h3 .num{ width:22px; height:22px; border-radius:50%; background:var(--pdt); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:0.7rem; display:inline-flex; align-items:center; justify-content:center; }
+  .relacao-grade{ display:grid; grid-template-columns:minmax(280px,1fr) auto; gap:1rem; align-items:center; }
+  @media(max-width:900px){ .relacao-grade{ grid-template-columns:1fr; } }
 
-  .dropzone{ border:2px dashed var(--pdt-borda); border-radius:8px; padding:1.1rem; text-align:center; background:#F8FCFD; cursor:pointer; transition:background 0.15s, border-color 0.15s; display:block; }
+  .dropzone{ border:2px dashed var(--pdt-borda); border-radius:8px; padding:0.9rem; text-align:center; background:#F8FCFD; cursor:pointer; transition:background 0.15s, border-color 0.15s; display:block; }
   .dropzone:hover, .dropzone.arrastando{ background:var(--pdt-claro); border-color:var(--pdt); }
   .dropzone strong{ color:var(--pdt-escuro); }
   .dropzone small{ display:block; margin-top:0.35rem; color:var(--ink-soft); font-size:0.75rem; }
   .info-arquivo{ font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--ink-soft); margin-top:0.6rem; min-height:1em; }
-  .linha-botoes{ display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem; align-items:flex-end; }
+  .linha-botoes{ display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
 
-  .campos{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0.8rem 1rem; }
+  .campos{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:0.8rem 1rem; }
   .campo label{ display:block; font-size:0.7rem; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.3rem; }
   .campo input, .campo select{ width:100%; font-family:'IBM Plex Sans',sans-serif; font-size:0.9rem; padding:0.48rem 0.6rem; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
-  .campo input.mono{ font-family:'IBM Plex Mono',monospace; }
+  .campo input.mono, .campo select.mono{ font-family:'IBM Plex Mono',monospace; }
+  .campo input[readonly]{ background:var(--paper); color:var(--ink-soft); }
   .campo input:focus, .campo select:focus{ outline:none; border-color:var(--pdt); }
-  .campo input.invalido{ border-color:var(--red); background:#FCE8E6; }
+  .campo .invalido{ border-color:var(--red) !important; background:#FCE8E6 !important; }
   .campo .ajuda{ font-size:0.7rem; color:var(--ink-soft); margin-top:0.25rem; line-height:1.35; }
   .leiaute{ font-family:'IBM Plex Mono',monospace; font-size:0.68rem; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:0.45rem 0.6rem; margin-top:0.8rem; line-height:1.5; overflow-x:auto; white-space:nowrap; }
+  .regra{ font-size:0.78rem; color:var(--ink-soft); margin:0.7rem 0 0; line-height:1.5; }
+  .regra code{ font-family:'IBM Plex Mono',monospace; font-size:0.74rem; background:var(--paper); padding:0.05rem 0.3rem; border-radius:3px; color:var(--ink); }
 
   button{ font-family:'IBM Plex Sans',sans-serif; font-size:0.86rem; font-weight:500; padding:0.55rem 1rem; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:background 0.15s, border-color 0.15s; }
   button:hover{ background:var(--paper-dark); }
@@ -77,37 +81,46 @@
   button.salvar:hover{ background:var(--pdt-escuro); }
   button.primaria{ background:var(--sidebar); border-color:var(--sidebar); color:#fff; }
   button.primaria:hover{ background:var(--sidebar-hover); }
+  button.pequeno{ font-size:0.76rem; padding:0.35rem 0.65rem; }
+  button.perigo:hover{ background:#FBEAE8; border-color:#E7B4AF; color:var(--red); }
 
-  .abas{ display:flex; gap:0.4rem; margin:0.4rem 0 0; border-bottom:2px solid var(--line); }
-  .aba{ border:none; border-bottom:3px solid transparent; border-radius:6px 6px 0 0; background:transparent; padding:0.6rem 1.1rem; font-weight:600; color:var(--ink-soft); margin-bottom:-2px; font-family:'IBM Plex Mono',monospace; }
+  /* ---------- abas dinâmicas ---------- */
+  .barra-abas{ display:flex; gap:0.3rem; align-items:flex-end; flex-wrap:wrap; border-bottom:2px solid var(--line); margin-top:0.4rem; }
+  .aba{ border:none; border-bottom:3px solid transparent; border-radius:6px 6px 0 0; background:transparent; padding:0.55rem 0.9rem; font-weight:600; color:var(--ink-soft); margin-bottom:-2px; display:inline-flex; align-items:center; gap:0.45rem; font-size:0.83rem; }
   .aba:hover{ background:var(--paper-dark); }
-  .aba.ativa{ color:var(--pdt-escuro); border-bottom-color:var(--pdt); background:#fff; }
-  .aba .cont{ font-size:0.7rem; background:var(--pdt-claro); color:var(--pdt-escuro); border-radius:10px; padding:0.05rem 0.45rem; margin-left:0.35rem; }
+  .aba.ativa{ color:var(--ink); background:#fff; }
+  .aba .tipo{ font-family:'IBM Plex Mono',monospace; font-size:0.6rem; color:#fff; border-radius:3px; padding:0.05rem 0.35rem; }
+  .aba .cont{ font-family:'IBM Plex Mono',monospace; font-size:0.68rem; background:var(--paper-dark); border-radius:10px; padding:0.02rem 0.45rem; }
+  .aba.nova{ color:var(--pdt-escuro); border:1px dashed var(--pdt-borda); border-bottom:none; margin-left:0.3rem; }
+  .tipo.IT{ background:var(--tipo-it); } .tipo.AN{ background:var(--tipo-an); } .tipo.HE{ background:var(--tipo-he); }
+  .aba.ativa.IT{ border-bottom-color:var(--tipo-it); } .aba.ativa.AN{ border-bottom-color:var(--tipo-an); } .aba.ativa.HE{ border-bottom-color:var(--tipo-he); }
 
   .painel-aba{ background:#fff; border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; padding:1rem 1.2rem 1.2rem; }
-  .painel-aba h3{ font-family:'Fraunces',serif; font-size:1.05rem; margin:0 0 0.8rem; }
-  .barra-inclusao{ display:grid; grid-template-columns:minmax(260px,1fr) 130px auto auto; gap:0.6rem; align-items:end; margin-top:1rem; padding:0.8rem; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
-  @media(max-width:760px){ .barra-inclusao{ grid-template-columns:1fr; } }
-  .barra-inclusao .campo{ margin:0; }
+  .painel-aba .cabecalho-aba{ display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.9rem; }
+  .painel-aba h3{ font-family:'Fraunces',serif; font-size:1.1rem; margin:0; display:flex; align-items:center; gap:0.5rem; }
+  .vazio-abas{ text-align:center; padding:2.5rem 1rem; color:var(--ink-soft); font-size:0.9rem; }
 
-  .resumo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:0.8rem; margin:1rem 0; }
-  .resumo-card{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:0.8rem 1rem; }
+  .barra-inclusao{ display:grid; grid-template-columns:minmax(240px,1fr) repeat(var(--ncampos,1),130px) auto auto; gap:0.6rem; align-items:end; margin-top:1rem; padding:0.8rem; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
+  @media(max-width:860px){ .barra-inclusao{ grid-template-columns:1fr; } }
+
+  .resumo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.8rem; margin:1rem 0; }
+  .resumo-card{ background:#fff; border:1px solid var(--line); border-radius:8px; padding:0.75rem 1rem; }
   .resumo-card .rot{ font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); font-weight:600; }
-  .resumo-card .num{ font-family:'Fraunces',serif; font-size:1.3rem; font-weight:600; margin-top:0.2rem; white-space:nowrap; }
+  .resumo-card .num{ font-family:'Fraunces',serif; font-size:1.25rem; font-weight:600; margin-top:0.2rem; white-space:nowrap; }
   .resumo-card.destaque{ border-color:var(--pdt); background:var(--pdt-claro); }
 
   .tabela-wrapper{ border:1px solid var(--line); border-radius:8px; overflow:auto; max-height:62vh; }
   table.pdt{ border-collapse:collapse; width:100%; font-size:0.84rem; }
   table.pdt thead th{ position:sticky; top:0; z-index:2; background:var(--paper-dark); border-bottom:1px solid var(--line); text-align:left; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft); padding:0.55rem 0.5rem; white-space:nowrap; }
   table.pdt thead th.num{ text-align:right; }
-  table.pdt tbody td{ padding:0.32rem 0.5rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.pdt tbody td{ padding:0.3rem 0.5rem; border-bottom:1px solid var(--line); vertical-align:middle; }
   table.pdt tbody tr:hover{ background:#FAFAF8; }
   table.pdt td.mono{ font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
   table.pdt td.num{ font-family:'IBM Plex Mono',monospace; text-align:right; white-space:nowrap; }
-  table.pdt td.neg{ color:var(--neg); }
-  table.pdt td input.horas{ width:7rem; text-align:right; font-family:'IBM Plex Mono',monospace; font-size:0.84rem; padding:0.35rem 0.45rem; border:1px solid var(--line); border-radius:5px; }
-  table.pdt td input.horas:focus{ outline:none; border-color:var(--pdt); }
-  table.pdt td input.horas.invalido{ border-color:var(--red); background:#FFF6F5; }
+  table.pdt td input.cel{ width:7.5rem; text-align:right; font-family:'IBM Plex Mono',monospace; font-size:0.84rem; padding:0.35rem 0.45rem; border:1px solid var(--line); border-radius:5px; }
+  table.pdt td input.cel.base{ width:9rem; }
+  table.pdt td input.cel:focus{ outline:none; border-color:var(--pdt); }
+  table.pdt td input.cel.invalido{ border-color:var(--red); background:#FFF6F5; }
   table.pdt tr.total td{ background:var(--paper-dark); font-weight:700; border-top:2px solid var(--ink); }
   table.pdt .vazio{ text-align:center; padding:2rem 1rem; color:var(--ink-soft); }
   .tag{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:0.62rem; border-radius:3px; padding:0 0.3rem; margin-left:0.3rem; }
@@ -117,7 +130,7 @@
 
   .barra-acao{ display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; margin-top:1rem; }
   .barra-acao .espaco{ flex:1; }
-  #btnGerarTxt{ font-size:0.95rem; font-weight:600; padding:0.7rem 1.3rem; }
+  .btn-txt{ font-size:0.95rem; font-weight:600; padding:0.7rem 1.3rem; }
 
   /* ---------- modais ---------- */
   .modal-fundo{ position:fixed; inset:0; background:rgba(15,42,61,0.45); display:none; align-items:flex-start; justify-content:center; padding:4vh 1rem; z-index:60; overflow:auto; }
@@ -129,6 +142,13 @@
   .modal footer{ display:flex; justify-content:flex-end; gap:0.5rem; padding:0.8rem 1.2rem; border-top:1px solid var(--line); }
   .modal textarea{ width:100%; min-height:220px; font-family:'IBM Plex Mono',monospace; font-size:0.82rem; padding:0.6rem; border:1px solid var(--line); border-radius:6px; }
   .modal pre{ background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:0.6rem; font-size:0.74rem; max-height:320px; overflow:auto; white-space:pre-wrap; margin:0.6rem 0 0; }
+  .opcoes-tipo{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0.7rem; }
+  .opcao-tipo{ border:2px solid var(--line); border-radius:8px; padding:0.8rem 0.9rem; cursor:pointer; display:flex; flex-direction:column; gap:0.35rem; }
+  .opcao-tipo:hover{ border-color:var(--pdt-borda); }
+  .opcao-tipo input{ display:none; }
+  .opcao-tipo.marcada{ border-color:var(--pdt); background:var(--pdt-claro); }
+  .opcao-tipo strong{ font-size:0.92rem; }
+  .opcao-tipo small{ color:var(--ink-soft); font-size:0.74rem; line-height:1.4; }
 
   .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--sidebar); color:#fff; padding:0.6rem 1.1rem; border-radius:8px; font-size:0.82rem; box-shadow:0 6px 18px rgba(0,0,0,0.18); opacity:0; pointer-events:none; transition:opacity 0.25s ease; z-index:80; max-width:90vw; text-align:center; }
   .toast.visivel{ opacity:1; }
@@ -176,9 +196,9 @@
     <div class="conteudo-modulo">
       <h2 class="titulo-pagina">Lançamento PAGPDT</h2>
       <p class="subtitulo-pagina">
-        Monte as listas de lançamento por código (<strong>10269</strong>, <strong>10281</strong> e <strong>10775</strong>) a partir da relação de servidores do IBRAM:
-        informe a matrícula ou o nome, a quantidade de horas executadas, e o módulo calcula o valor (horas × valor da hora) e gera o arquivo
-        TXT no leiaute de 51 posições para processamento no PAGPDT do SIGRH.
+        Cada aba é um lançamento no PAGPDT: escolha o tipo (<strong>Indenização de Transporte</strong>, <strong>Adicional Noturno</strong>
+        ou <strong>Horas Extras</strong>), informe o código e os dados do pedido, inclua os servidores pela matrícula ou pelo nome e gere o
+        arquivo TXT no leiaute de 51 posições. A relação de servidores é única e serve a todas as abas.
       </p>
       <div class="base-legal">Leiaute PAGPDT: Empresa(3) · Nº pedido(6) · Ano(4) · Matrícula(8) · Natureza(2) · Ref. inicial(6) · Ref. final(6) · Código(5) · Valor em centavos(11)</div>
 
@@ -190,75 +210,50 @@
 
       <p class="indicador-rascunho" id="indicadorRascunho">Os dados deste módulo ficam salvos automaticamente na sua conta.</p>
 
-      <div class="grade-paineis">
-        <div class="painel">
-          <h3><span class="num">1</span> Relação de servidores do IBRAM</h3>
-          <label class="dropzone" id="dropzone" for="inputRelacao" tabindex="0" aria-label="Importar relação de servidores">
-            <strong>Clique para importar</strong> ou arraste a relação aqui
-            <small>Planilha (.xlsx / .xls / .csv) com as colunas <strong>MATRÍCULA</strong> e <strong>NOME</strong> (CPF opcional). Sem cabeçalho, lê matrícula na coluna A e nome na coluna B.</small>
-          </label>
-          <input type="file" id="inputRelacao" accept=".xlsx,.xls,.csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
-          <div class="info-arquivo" id="infoRelacao"></div>
-          <div class="linha-botoes">
+      <div class="painel">
+        <h3><span class="num">1</span> Relação de servidores do IBRAM</h3>
+        <div class="relacao-grade">
+          <div>
+            <label class="dropzone" id="dropzone" for="inputRelacao" tabindex="0" aria-label="Importar relação de servidores">
+              <strong>Clique para importar</strong> ou arraste a relação aqui
+              <small>Planilha (.xlsx / .xls / .csv) com as colunas <strong>MATRÍCULA</strong> e <strong>NOME</strong> (CPF opcional). Sem cabeçalho, lê matrícula na coluna A e nome na coluna B.</small>
+            </label>
+            <input type="file" id="inputRelacao" accept=".xlsx,.xls,.csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+            <div class="info-arquivo" id="infoRelacao"></div>
+          </div>
+          <div class="linha-botoes" style="flex-direction:column;align-items:stretch;">
             <button type="button" id="btnModeloRelacao">⬇ Baixar modelo da relação</button>
             <button type="button" id="btnLimparRelacao">Limpar relação</button>
           </div>
         </div>
-
-        <div class="painel">
-          <h3><span class="num">2</span> Dados fixos do PAGPDT</h3>
-          <div class="campos">
-            <div class="campo"><label for="ppEmpresa">Nº da empresa</label><input type="text" id="ppEmpresa" class="mono" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="000"><div class="ajuda">3 dígitos</div></div>
-            <div class="campo"><label for="ppPedido">Nº do PAGPDT</label><input type="text" id="ppPedido" class="mono" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="000000"><div class="ajuda">até 6 dígitos</div></div>
-            <div class="campo"><label for="ppAno">Ano</label><input type="text" id="ppAno" class="mono" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="AAAA"><div class="ajuda">ano do pedido</div></div>
-            <div class="campo"><label for="ppNatureza">Natureza</label><input type="text" id="ppNatureza" class="mono" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="00"><div class="ajuda">2 dígitos</div></div>
-          </div>
-          <div class="leiaute" id="exemploLinha">Exemplo de linha: —</div>
-        </div>
       </div>
 
-      <div class="abas" role="tablist" id="abas"></div>
+      <h3 style="font-family:'Fraunces',serif;font-size:1.02rem;margin:1.4rem 0 0.2rem;display:flex;align-items:center;gap:0.5rem;"><span style="width:22px;height:22px;border-radius:50%;background:var(--pdt);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;display:inline-flex;align-items:center;justify-content:center;">2</span> Lançamentos</h3>
+      <div class="barra-abas" id="barraAbas" role="tablist"></div>
+      <div class="painel-aba" id="painelAba"></div>
 
-      <div class="painel-aba">
-        <h3 id="tituloAba">Código —</h3>
-        <div class="campos">
-          <div class="campo"><label for="refIni">Referência inicial</label><input type="month" id="refIni" class="mono"></div>
-          <div class="campo"><label for="refFin">Referência final</label><input type="month" id="refFin" class="mono"></div>
-          <div class="campo"><label for="valorHora">Valor da hora (R$)</label><input type="text" id="valorHora" class="mono" inputmode="decimal" autocomplete="off"><div class="ajuda">Padrão: R$ 230,00</div></div>
-        </div>
-
-        <div class="barra-inclusao">
-          <div class="campo">
-            <label for="buscaServidor">Servidor — matrícula ou nome</label>
-            <input type="text" id="buscaServidor" list="listaServidores" autocomplete="off" placeholder="Digite a matrícula ou parte do nome">
-            <datalist id="listaServidores"></datalist>
-          </div>
-          <div class="campo">
-            <label for="horasNovo">Horas executadas</label>
-            <input type="text" id="horasNovo" class="mono" inputmode="decimal" autocomplete="off" placeholder="0">
-          </div>
-          <button type="button" class="salvar" id="btnIncluir">+ Incluir</button>
-          <button type="button" id="btnColar" title="Incluir vários servidores de uma vez">Colar lista…</button>
-        </div>
-
-        <div class="resumo-grid" id="resumoAba"></div>
-
-        <div class="tabela-wrapper">
-          <table class="pdt">
-            <thead><tr><th>#</th><th>Matrícula</th><th>Nome</th><th class="num">Horas executadas</th><th class="num">Valor (R$)</th><th></th></tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
-        </div>
-
-        <div class="barra-acao">
-          <button type="button" class="primaria" id="btnGerarTxt">Gerar bloco de notas (TXT) — código —</button>
-          <button type="button" id="btnExcel">Exportar Excel</button>
-          <button type="button" id="btnLimparAba">Limpar lista deste código</button>
-          <span class="espaco"></span>
-          <button type="button" class="salvar" id="btnSalvar">Salvar no histórico</button>
-        </div>
+      <div class="barra-acao" style="justify-content:flex-end;">
+        <span id="totalGeral" style="font-family:'IBM Plex Mono',monospace;font-size:0.8rem;color:var(--ink-soft);"></span>
+        <button type="button" class="salvar" id="btnSalvar">Salvar no histórico (todas as abas)</button>
       </div>
     </div>
+  </div>
+</div>
+
+<datalist id="listaServidores"></datalist>
+
+<!-- Modal: nova aba -->
+<div class="modal-fundo" id="modalNovaAba">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloNovaAba">
+    <header><h4 id="tituloNovaAba">Nova aba — qual pagamento?</h4><button type="button" class="icon-btn" data-fechar>✕</button></header>
+    <div class="corpo">
+      <div class="opcoes-tipo" id="opcoesTipo"></div>
+      <div class="campos" style="margin-top:1rem;">
+        <div class="campo"><label for="novoCodigo">Código SIGRH</label><select id="novoCodigo" class="mono"></select></div>
+        <div class="campo"><label for="novoCopiar">Copiar dados do PAGPDT de</label><select id="novoCopiar"></select></div>
+      </div>
+    </div>
+    <footer><button type="button" data-fechar>Cancelar</button><button type="button" class="salvar" id="btnCriarAba">Criar aba</button></footer>
   </div>
 </div>
 
@@ -267,9 +262,8 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloColar">
     <header><h4 id="tituloColar">Colar lista</h4><button type="button" class="icon-btn" data-fechar>✕</button></header>
     <div class="corpo">
-      Uma linha por servidor: <strong>matrícula ou nome</strong> e <strong>horas</strong>, separados por tabulação (colado do Excel), ponto e vírgula ou espaço.
-      <br><span style="color:var(--ink-soft);">Ex.: <code>1728183-0; 12</code> · <code>ANDERSON BASILIO	8,5</code></span>
-      <textarea id="textoColar" style="margin-top:0.6rem;" placeholder="1728183-0	12&#10;0093996X	8"></textarea>
+      <div id="instrucaoColar"></div>
+      <textarea id="textoColar" style="margin-top:0.6rem;"></textarea>
       <pre id="resultadoColar" hidden></pre>
     </div>
     <footer><button type="button" data-fechar>Fechar</button><button type="button" class="salvar" id="btnProcessarColar">Incluir na lista</button></footer>
@@ -297,18 +291,47 @@
   window.addEventListener('error', (e) => mostrarErroGeral(e.message || 'erro de script'));
   window.addEventListener('unhandledrejection', (e) => mostrarErroGeral((e.reason && e.reason.message) || e.reason));
 
-  // =====================================================================
-  // Configuração — para incluir/alterar um código, altere somente esta tabela
-  // =====================================================================
-  const CODIGOS = ['10269', '10281', '10775'];
-  const VALOR_HORA_PADRAO = 230;
   const TIPO_ACERTO = 'lancamento-pagpdt';
   const CHAVE_RASCUNHO = 'lancamento-pagpdt';
-  const TAM_LINHA = 51;
   const LIMITE_BYTES_FIRESTORE = 1000000;
 
   // <puro> ---------------------------------------------------------------
-  // Funções sem dependência de tela (testáveis isoladamente)
+  // Regras e funções sem dependência de tela (testáveis isoladamente).
+  // =====================================================================
+  // TIPOS DE LANÇAMENTO — para alterar códigos ou regras, altere somente esta tabela.
+  // =====================================================================
+  const TAM_LINHA = 51;
+  const TIPOS = {
+    IT: {
+      rotulo: 'Indenização de Transporte', curto: 'Indeniz. Transporte',
+      codigos: ['20269', '20281', '20775'], usaBase: false, valorHoraPadrao: 230,
+      regra: 'Valor = horas × valor da hora',
+      calcular(l, aba){
+        const h = Number(l.horas) || 0, vh = Number(aba.valorHora) || 0;
+        return { valor: (h > 0 && vh > 0) ? r2(h * vh) : 0 };
+      }
+    },
+    AN: {
+      rotulo: 'Adicional Noturno', curto: 'Adic. Noturno',
+      codigos: ['20807'], usaBase: true,
+      regra: 'Horas reais = (60 × horas) ÷ 52,5, arredondadas a 2 casas · Valor = (base ÷ 200) × horas reais × 0,25',
+      calcular(l){
+        const h = Number(l.horas) || 0, b = Number(l.base) || 0;
+        const horasReais = h > 0 ? r2(60 * h / 52.5) : 0;
+        return { horasReais, valor: (b > 0 && horasReais > 0) ? r2(b / 200 * horasReais * 0.25) : 0 };
+      }
+    },
+    HE: {
+      rotulo: 'Horas Extras', curto: 'Horas Extras',
+      codigos: ['20805'], usaBase: true,
+      regra: 'Valor = (base ÷ 200) × horas × 1,5',
+      calcular(l){
+        const h = Number(l.horas) || 0, b = Number(l.base) || 0;
+        return { valor: (b > 0 && h > 0) ? r2(b / 200 * h * 1.5) : 0 };
+      }
+    }
+  };
+
   function r2(n){ return Math.round((n + (n >= 0 ? 1 : -1) * 1e-9) * 100) / 100; }
   function parseNumero(v){
     if(v == null || v === '') return null;
@@ -323,48 +346,66 @@
     if(Number.isNaN(n)) return null;
     return negativo ? -Math.abs(n) : n;
   }
+  // "7:30" → 7,5 · "7,5" → 7,5 · "7" → 7 (minutos devem ser < 60)
+  function parseHoras(v){
+    if(v == null || v === '') return null;
+    if(typeof v === 'number') return v >= 0 ? v : null;
+    const s = String(v).trim().replace(/\s*h$/i, '');
+    if(!s) return null;
+    let m = s.match(/^(\d{1,4})[:hH](\d{1,2})$/);
+    if(m){ const mi = Number(m[2]); return mi < 60 ? Number(m[1]) + mi / 60 : null; }
+    if(/^\d{1,4}([.,]\d+)?$/.test(s)) return parseFloat(s.replace(',', '.'));
+    return null;
+  }
+  // 7,5 → "7:30"; frações que não correspondem a minutos inteiros ficam em decimal
+  function fmtHoras(h){
+    if(!(h > 0)) return '';
+    const min = h * 60, inteiro = Math.round(min);
+    if(Math.abs(min - inteiro) < 1e-6) return Math.floor(inteiro / 60) + ':' + String(inteiro % 60).padStart(2, '0');
+    return h.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+  }
   function normTxt(s){
     return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
   }
-  // Matrícula: só dígitos e "X" (dígito verificador), sem zeros à esquerda
   function normMat(m){ return String(m == null ? '' : m).toUpperCase().replace(/[^0-9X]/g, '').replace(/^0+(?=.)/, ''); }
   function matValida(k){ return /^\d+[\dX]$/.test(k) && k.length <= 8; }
-  // 17281830 → 1.728.183-0
   function matFmt(m){
     const s = normMat(m);
     if(!matValida(s)) return String(m == null ? '' : m).trim();
     return s.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + s.slice(-1);
   }
-  // 8 posições com zeros à esquerda (o "X" é mantido)
   function mat8(m){
     const s = normMat(m).padStart(8, '0');
     return /^\d{7}[\dX]$/.test(s) ? s : null;
   }
-  function valorLinha(horas, valorHora){ return (horas > 0 && valorHora > 0) ? r2(horas * valorHora) : 0; }
-  // cab = {empresa, pedido, ano, natureza} já com zeros à esquerda; ref = "AAAA-MM"
-  function montarLinhasPagpdt(linhas, cfg, cab){
+  function calcularLinha(aba, l){ return TIPOS[aba.tipo].calcular(l, aba); }
+
+  // cab = {empresa, pedido, ano, natureza} já com zeros à esquerda; aba.refIni/refFin = "AAAA-MM"
+  function montarLinhasPagpdt(aba, cab){
+    const tipo = TIPOS[aba.tipo];
     const saida = [], problemas = [];
     let somaCentavos = 0;
-    const refIni = String(cfg.refIni || '').replace('-', '');
-    const refFin = String(cfg.refFin || '').replace('-', '');
-    const ordenadas = [...linhas].sort((a, b) => (mat8(a.matricula) || '').localeCompare(mat8(b.matricula) || ''));
+    const refIni = String(aba.refIni || '').replace('-', '');
+    const refFin = String(aba.refFin || '').replace('-', '');
+    const ordenadas = [...aba.linhas].sort((a, b) => (mat8(a.matricula) || '').localeCompare(mat8(b.matricula) || ''));
     ordenadas.forEach(l => {
       const ident = `${matFmt(l.matricula)} ${l.nome || ''}`.trim();
-      const horas = Number(l.horas) || 0;
-      if(horas <= 0){ problemas.push(`${ident}: sem horas — não incluído`); return; }
+      if(!(Number(l.horas) > 0)){ problemas.push(`${ident}: sem horas — não incluído`); return; }
+      if(tipo.usaBase && !(Number(l.base) > 0)){ problemas.push(`${ident}: sem base de cálculo — não incluído`); return; }
       const m = mat8(l.matricula);
       if(!m){ problemas.push(`${ident}: matrícula inválida para o leiaute (8 posições) — não incluído`); return; }
-      const centavos = Math.round(valorLinha(horas, cfg.valorHora) * 100);
+      const centavos = Math.round(calcularLinha(aba, l).valor * 100);
+      if(centavos <= 0){ problemas.push(`${ident}: valor zero — não incluído`); return; }
       const valor = String(centavos);
       if(valor.length > 11){ problemas.push(`${ident}: valor acima de 11 dígitos — não incluído`); return; }
-      const linha = cab.empresa + cab.pedido + cab.ano + m + cab.natureza + refIni + refFin + cfg.codigo + valor.padStart(11, '0');
+      const linha = cab.empresa + cab.pedido + cab.ano + m + cab.natureza + refIni + refFin + aba.codigo + valor.padStart(11, '0');
       if(linha.length !== TAM_LINHA) throw new Error(`Linha com ${linha.length} caracteres (${ident})`);
       saida.push(linha);
       somaCentavos += centavos;
     });
     return { linhas: saida, problemas, soma: somaCentavos / 100 };
   }
-  // Relação de servidores: matriz (linhas × colunas) → [{matricula, nome, cpf}]
+
   function interpretarRelacao(matriz){
     let iCab = -1;
     for(let i = 0; i < Math.min(matriz.length, 60); i++){
@@ -393,7 +434,7 @@
     }
     return { lista, ignoradas, duplicadas, comCabecalho: iCab >= 0 };
   }
-  // Localiza servidor pela matrícula ou pelo nome (exato ou parte única)
+
   function resolverServidor(texto, servidores, indice){
     const t = String(texto || '').trim();
     if(!t) return { erro: 'Informe a matrícula ou o nome.' };
@@ -412,11 +453,52 @@
     if(parciais.length > 1) return { erro: `${parciais.length} servidores contêm “${t}” — seja mais específico ou use a matrícula.` };
     return { erro: `“${t}” não encontrado na relação de servidores.` };
   }
+
+  // Normaliza o estado salvo. Formato antigo (versão 1: três listas fixas por código, dados do
+  // pedido únicos) vira abas de Indenização de Transporte com o código em branco, para escolha.
+  let seqAba = 0;
+  function novoIdAba(){ return 'A' + Date.now().toString(36) + (++seqAba); }
+  function abaVazia(tipo, codigo){
+    return { id: novoIdAba(), tipo, codigo: codigo || '', nome: '',
+      cab: { empresa: '', pedido: '', ano: '', natureza: '' }, refIni: '', refFin: '',
+      valorHora: tipo === 'IT' ? TIPOS.IT.valorHoraPadrao : null, linhas: [] };
+  }
+  function normalizarLinha(l){
+    return { matricula: normMat(l.matricula), nome: l.nome || '', horas: Number(l.horas) || 0,
+      base: l.base == null || l.base === '' ? null : Number(l.base), foraRelacao: !!l.foraRelacao };
+  }
+  function migrarEstado(s){
+    if(!s) return null;
+    if(Array.isArray(s.abas)){
+      return {
+        abas: s.abas.filter(a => a && TIPOS[a.tipo]).map(a => ({
+          id: a.id || novoIdAba(), tipo: a.tipo,
+          codigo: TIPOS[a.tipo].codigos.includes(String(a.codigo)) ? String(a.codigo) : (TIPOS[a.tipo].codigos.length === 1 ? TIPOS[a.tipo].codigos[0] : ''),
+          nome: a.nome || '', cab: { empresa: '', pedido: '', ano: '', natureza: '', ...(a.cab || {}) },
+          refIni: a.refIni || '', refFin: a.refFin || '',
+          valorHora: a.tipo === 'IT' ? (Number(a.valorHora) > 0 ? Number(a.valorHora) : TIPOS.IT.valorHoraPadrao) : null,
+          linhas: (a.linhas || []).map(normalizarLinha)
+        })),
+        abaAtiva: s.abaAtiva, relacao: s.relacao || null
+      };
+    }
+    const abas = [];
+    Object.values(s.abas || {}).forEach(a => {
+      if(!a || !(a.linhas || []).length) return;
+      const nova = abaVazia('IT', '');
+      Object.assign(nova.cab, s.cab || {});
+      nova.refIni = a.refIni || ''; nova.refFin = a.refFin || '';
+      nova.valorHora = Number(a.valorHora) > 0 ? Number(a.valorHora) : TIPOS.IT.valorHoraPadrao;
+      nova.linhas = a.linhas.map(normalizarLinha);
+      abas.push(nova);
+    });
+    return { abas, abaAtiva: abas[0] ? abas[0].id : null, relacao: s.relacao || null };
+  }
   // </puro> --------------------------------------------------------------
 
   const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const moeda = (n) => (n == null || Number.isNaN(n)) ? '' : fmtBRL.format(n);
-  const numBR = (n, casas) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: 2 });
+  const numBR = (n, casas) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas || 0, maximumFractionDigits: casas == null ? 2 : casas });
   function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function refBR(ref){ return /^\d{4}-\d{2}$/.test(ref || '') ? `${ref.slice(5, 7)}/${ref.slice(0, 4)}` : '—'; }
   let toastTimer = null;
@@ -430,18 +512,17 @@
   // =====================================================================
   // Estado
   // =====================================================================
-  function abaVazia(){ return { refIni: '', refFin: '', valorHora: VALOR_HORA_PADRAO, linhas: [] }; }
-  const estado = {
-    abaAtiva: CODIGOS[0],
-    cab: { empresa: '', pedido: '', ano: '', natureza: '' },
-    relacao: { arquivo: '', importadoEm: '', servidores: [] },
-    abas: Object.fromEntries(CODIGOS.map(c => [c, abaVazia()]))
-  };
+  const estado = { relacao: { arquivo: '', importadoEm: '', servidores: [] }, abas: [], abaAtiva: null };
   let indice = new Map();
-  let usuarioEmail = '';
   let editandoId = null;
   let modoEdicaoHistorico = false;
-  const aba = () => estado.abas[estado.abaAtiva];
+  const aba = () => estado.abas.find(a => a.id === estado.abaAtiva) || null;
+  function nomeAba(a){ return a.nome || `${TIPOS[a.tipo].curto} ${a.codigo || '—'}${a.refIni ? ' · ' + refBR(a.refIni) : ''}`; }
+  function totaisAba(a){
+    let horas = 0, valor = 0;
+    a.linhas.forEach(l => { horas += Number(l.horas) || 0; valor += calcularLinha(a, l).valor; });
+    return { qtd: a.linhas.length, horas, valor: r2(valor) };
+  }
 
   // =====================================================================
   // Relação de servidores
@@ -455,7 +536,6 @@
       ? `${r.servidores.length.toLocaleString('pt-BR')} servidor(es) na relação${r.arquivo ? ` · ${r.arquivo}` : ''}${r.importadoEm ? ` · importada em ${r.importadoEm}` : ''}`
       : 'Nenhuma relação importada — a busca por nome fica indisponível.';
   }
-
   async function importarRelacao(arquivo){
     if(!arquivo) return;
     if(typeof XLSX === 'undefined'){ aviso('Biblioteca de planilhas não carregou. Verifique a conexão e recarregue a página.'); return; }
@@ -485,8 +565,7 @@
         !window.confirm(`Substituir a relação atual (${estado.relacao.servidores.length} servidores) por ${melhor.lista.length} servidores de “${arquivo.name}”?`)) return;
       estado.relacao = { arquivo: arquivo.name, importadoEm: new Date().toLocaleString('pt-BR'), servidores: melhor.lista };
       reconstruirIndice();
-      // Atualiza nomes das listas já montadas com a nova relação
-      CODIGOS.forEach(c => estado.abas[c].linhas.forEach(l => { const s = indice.get(normMat(l.matricula)); if(s){ l.nome = s.nome; l.foraRelacao = false; } else l.foraRelacao = true; }));
+      estado.abas.forEach(a => a.linhas.forEach(l => { const s = indice.get(normMat(l.matricula)); if(s){ l.nome = s.nome; l.foraRelacao = false; } else l.foraRelacao = true; }));
       renderizar(); agendarRascunho();
       aviso(`${melhor.lista.length} servidor(es) carregado(s)` +
         (melhor.duplicadas ? ` · ${melhor.duplicadas} duplicado(s) ignorado(s)` : '') +
@@ -496,7 +575,6 @@
       aviso('Não foi possível importar: ' + err.message, 7000);
     }
   }
-
   function baixarModeloRelacao(){
     if(typeof XLSX === 'undefined') return aviso('Biblioteca de planilhas não carregou.');
     const ws = XLSX.utils.aoa_to_sheet([['MATRÍCULA', 'NOME', 'CPF'], ['1728183-0', 'NOME DO SERVIDOR', '000.000.000-00']]);
@@ -507,23 +585,60 @@
   }
 
   // =====================================================================
-  // Inclusão de servidores na lista do código
+  // Abas: criar, renomear, excluir
   // =====================================================================
-  function incluirNaLista(servidor, horas, opcoes){
-    opcoes = opcoes || {};
-    const lista = aba().linhas;
-    const k = servidor.matricula;
-    const existente = lista.find(l => normMat(l.matricula) === k);
-    if(existente){
-      if(opcoes.somarDuplicado){ existente.horas = r2((Number(existente.horas) || 0) + (horas || 0)); return 'somado'; }
-      return 'duplicado';
-    }
-    lista.push({ matricula: k, nome: servidor.nome || '', horas: horas || 0, foraRelacao: !!servidor.foraRelacao });
-    return 'incluido';
+  let tipoEscolhido = 'IT';
+  function abrirNovaAba(){
+    $('opcoesTipo').innerHTML = Object.entries(TIPOS).map(([k, t]) => `
+      <label class="opcao-tipo${k === tipoEscolhido ? ' marcada' : ''}" data-tipo="${k}">
+        <input type="radio" name="tipoAba" value="${k}"${k === tipoEscolhido ? ' checked' : ''}>
+        <strong><span class="aba"><span class="tipo ${k}">${k}</span></span> ${esc(t.rotulo)}</strong>
+        <small>Código(s): ${t.codigos.join(', ')}<br>${esc(t.regra)}</small>
+      </label>`).join('');
+    atualizarCodigosNovaAba();
+    $('novoCopiar').innerHTML = '<option value="">— não copiar —</option>' +
+      estado.abas.map(a => `<option value="${a.id}">${esc(nomeAba(a))}</option>`).join('');
+    $('novoCopiar').value = estado.abaAtiva || '';
+    $('modalNovaAba').classList.add('aberto');
+  }
+  function atualizarCodigosNovaAba(){
+    const t = TIPOS[tipoEscolhido];
+    $('novoCodigo').innerHTML = (t.codigos.length > 1 ? '<option value="">— selecione —</option>' : '') +
+      t.codigos.map(c => `<option value="${c}">${c}</option>`).join('');
+    $('novoCodigo').disabled = t.codigos.length === 1;
+  }
+  function criarAba(){
+    const t = TIPOS[tipoEscolhido];
+    const codigo = $('novoCodigo').value;
+    if(!codigo){ aviso('Selecione o código.'); $('novoCodigo').focus(); return; }
+    const nova = abaVazia(tipoEscolhido, codigo);
+    const origem = estado.abas.find(a => a.id === $('novoCopiar').value);
+    if(origem){ Object.assign(nova.cab, origem.cab); nova.refIni = origem.refIni; nova.refFin = origem.refFin; }
+    estado.abas.push(nova);
+    estado.abaAtiva = nova.id;
+    $('modalNovaAba').classList.remove('aberto');
+    renderizar(); agendarRascunho();
+    aviso(`Aba de ${t.rotulo} (código ${codigo}) criada.`);
   }
 
+  // =====================================================================
+  // Inclusão de servidores
+  // =====================================================================
+  function incluirNaLista(a, servidor, horas, base, somarDuplicado){
+    const k = servidor.matricula;
+    const existente = a.linhas.find(l => normMat(l.matricula) === k);
+    if(existente){
+      if(!somarDuplicado) return 'duplicado';
+      existente.horas = (Number(existente.horas) || 0) + (horas || 0);
+      if(base > 0) existente.base = base;
+      return 'somado';
+    }
+    a.linhas.push({ matricula: k, nome: servidor.nome || '', horas: horas || 0, base: base > 0 ? base : null, foraRelacao: !!servidor.foraRelacao });
+    return 'incluido';
+  }
   function incluirDaBarra(){
-    const busca = $('buscaServidor'), inpH = $('horasNovo');
+    const a = aba(); if(!a) return;
+    const busca = $('buscaServidor'), inpH = $('horasNovo'), inpB = $('baseNovo');
     const res = resolverServidor(busca.value, estado.relacao.servidores, indice);
     let servidor = res.servidor;
     if(res.erro){ aviso(res.erro, 5000); busca.focus(); return; }
@@ -531,166 +646,235 @@
       if(!window.confirm(`A matrícula ${matFmt(res.naoEncontrada)} não consta na relação de servidores.\n\nIncluir assim mesmo (sem nome)?`)) return;
       servidor = { matricula: res.naoEncontrada, nome: '', foraRelacao: true };
     }
-    const horas = parseNumero(inpH.value);
-    if(inpH.value.trim() && (horas == null || horas < 0)){ aviso('Quantidade de horas inválida.'); inpH.focus(); return; }
-    const r = incluirNaLista(servidor, horas || 0);
+    const horas = parseHoras(inpH.value);
+    if(inpH.value.trim() && horas == null){ aviso('Horas inválidas. Use o formato 7:30 (ou 7,5).'); inpH.focus(); return; }
+    let base = null;
+    if(inpB){
+      base = parseNumero(inpB.value);
+      if(inpB.value.trim() && !(base > 0)){ aviso('Base de cálculo inválida.'); inpB.focus(); return; }
+    }
+    const r = incluirNaLista(a, servidor, horas || 0, base, false);
     if(r === 'duplicado'){
-      aviso(`${matFmt(servidor.matricula)} já está na lista do código ${estado.abaAtiva} — ajuste as horas na tabela.`, 5000);
-      renderizarTabela();
-      const inp = $('tbody').querySelector(`tr[data-mat="${servidor.matricula}"] input.horas`);
+      aviso(`${matFmt(servidor.matricula)} já está nesta aba — ajuste os valores na tabela.`, 5000);
+      const inp = $('painelAba').querySelector(`tr[data-mat="${servidor.matricula}"] input.cel`);
       if(inp){ inp.focus(); inp.select(); }
       return;
     }
-    busca.value = ''; inpH.value = '';
-    renderizar(); agendarRascunho();
+    renderizarTabela(); renderizarResumo(); renderizarAbas(); agendarRascunho();
+    busca.value = ''; inpH.value = ''; if(inpB) inpB.value = '';
     busca.focus();
   }
-
   function processarColar(){
+    const a = aba(); if(!a) return;
+    const comBase = TIPOS[a.tipo].usaBase;
     const linhas = $('textoColar').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const log = [];
+    const log = [], naoProcessadas = [];
     let ok = 0, somados = 0;
     linhas.forEach((txt, i) => {
-      // último "token" numérico = horas; o resto = matrícula ou nome
-      const m = txt.match(/^(.*?)[\s;\t]+(-?\d+(?:[.,]\d+)?)\s*$/);
-      const chave = m ? m[1].replace(/[;\t]+$/, '').trim() : txt;
-      const horas = m ? parseNumero(m[2]) : 0;
+      let partes = txt.split(/\t|;/).map(p => p.trim()).filter(Boolean);
+      if(partes.length < (comBase ? 3 : 2)){
+        const rx = comBase ? /^(.*?)\s+([\d.,]+)\s+(\d+(?:[:hH]\d{1,2}|[.,]\d+)?)$/ : /^(.*?)\s+(\d+(?:[:hH]\d{1,2}|[.,]\d+)?)$/;
+        const m = txt.match(rx);
+        partes = m ? m.slice(1) : [txt];
+      }
+      const horas = parseHoras(partes[partes.length - 1]);
+      const base = comBase ? parseNumero(partes[partes.length - 2]) : null;
+      const chave = partes.slice(0, comBase ? -2 : -1).join(' ');
+      const falha = (msg) => { log.push(`Linha ${i + 1} (“${txt}”): ${msg}`); naoProcessadas.push(txt); };
+      if(!chave || horas == null) return falha(comBase ? 'esperado: matrícula ou nome; base; horas' : 'esperado: matrícula ou nome; horas');
+      if(comBase && !(base > 0)) return falha('base de cálculo inválida');
       const res = resolverServidor(chave, estado.relacao.servidores, indice);
-      if(res.erro){ log.push(`Linha ${i + 1} (“${txt}”): ${res.erro}`); return; }
-      if(res.naoEncontrada){ log.push(`Linha ${i + 1}: matrícula ${matFmt(res.naoEncontrada)} não consta na relação — não incluída.`); return; }
-      if(horas == null || horas < 0){ log.push(`Linha ${i + 1}: horas inválidas.`); return; }
-      const r = incluirNaLista(res.servidor, horas, { somarDuplicado: true });
-      if(r === 'somado'){ somados++; log.push(`Linha ${i + 1}: ${matFmt(res.servidor.matricula)} já estava na lista — horas somadas.`); }
+      if(res.erro) return falha(res.erro);
+      if(res.naoEncontrada) return falha(`matrícula ${matFmt(res.naoEncontrada)} não consta na relação`);
+      const r = incluirNaLista(a, res.servidor, horas, base, true);
+      if(r === 'somado'){ somados++; log.push(`Linha ${i + 1}: ${matFmt(res.servidor.matricula)} já estava na aba — horas somadas${comBase ? ' e base atualizada' : ''}.`); }
       else ok++;
     });
     const pre = $('resultadoColar');
-    pre.textContent = `${ok} incluído(s)${somados ? `, ${somados} somado(s)` : ''}${log.length ? `\n\n${log.join('\n')}` : ''}`;
+    pre.textContent = `${ok} incluído(s)${somados ? `, ${somados} somado(s)` : ''}${naoProcessadas.length ? `, ${naoProcessadas.length} não processado(s) (ficaram na caixa acima)` : ''}${log.length ? `\n\n${log.join('\n')}` : ''}`;
     pre.hidden = false;
-    if(ok || somados){ $('textoColar').value = log.length ? $('textoColar').value : ''; renderizar(); agendarRascunho(); }
+    $('textoColar').value = naoProcessadas.join('\n');
+    if(ok || somados){ renderizarTabela(); renderizarResumo(); renderizarAbas(); agendarRascunho(); }
   }
 
   // =====================================================================
   // Renderização
   // =====================================================================
-  function totaisAba(a){
-    const horas = r2(a.linhas.reduce((s, l) => s + (Number(l.horas) || 0), 0));
-    const valor = r2(a.linhas.reduce((s, l) => s + valorLinha(Number(l.horas) || 0, a.valorHora), 0));
-    return { qtd: a.linhas.length, horas, valor, semHoras: a.linhas.filter(l => !(Number(l.horas) > 0)).length };
-  }
-
   function renderizarAbas(){
-    $('abas').innerHTML = CODIGOS.map(c => `<button type="button" class="aba${c === estado.abaAtiva ? ' ativa' : ''}" data-codigo="${c}" role="tab">Código ${c}<span class="cont">${estado.abas[c].linhas.length}</span></button>`).join('');
+    $('barraAbas').innerHTML = estado.abas.map(a => `<button type="button" class="aba ${a.tipo}${a.id === estado.abaAtiva ? ' ativa' : ''}" data-aba="${a.id}" role="tab" title="${esc(TIPOS[a.tipo].rotulo)}">
+        <span class="tipo ${a.tipo}">${a.tipo}</span>${esc(nomeAba(a))}<span class="cont">${a.linhas.length}</span></button>`).join('') +
+      `<button type="button" class="aba nova" id="btnNovaAba">+ Nova aba</button>`;
+    const totalGeral = r2(estado.abas.reduce((s, a) => s + totaisAba(a).valor, 0));
+    $('totalGeral').textContent = estado.abas.length ? `${estado.abas.length} aba(s) · total geral ${moeda(totalGeral)}` : '';
+    $('btnSalvar').disabled = !estado.abas.some(a => a.linhas.length);
   }
 
-  function renderizarResumo(){
-    const a = aba(), t = totaisAba(a);
-    $('resumoAba').innerHTML = `
-      <div class="resumo-card"><div class="rot">Servidores na lista</div><div class="num">${t.qtd}</div></div>
-      <div class="resumo-card"><div class="rot">Horas executadas</div><div class="num">${numBR(t.horas)}</div></div>
-      <div class="resumo-card"><div class="rot">Referência</div><div class="num" style="font-size:1.05rem;">${refBR(a.refIni)} a ${refBR(a.refFin)}</div></div>
-      <div class="resumo-card destaque"><div class="rot">Valor total — código ${estado.abaAtiva}</div><div class="num">${moeda(t.valor)}</div></div>`;
-    const totTr = $('tbody').querySelector('tr.total');
-    if(totTr){
-      totTr.querySelector('[data-tot="horas"]').textContent = numBR(t.horas);
-      totTr.querySelector('[data-tot="valor"]').textContent = moeda(t.valor);
+  function renderizarAba(){
+    const a = aba();
+    const painel = $('painelAba');
+    if(!a){
+      painel.innerHTML = `<div class="vazio-abas">Nenhuma aba de lançamento. Clique em <strong>+ Nova aba</strong> e escolha o tipo de pagamento.</div>`;
+      return;
     }
-    $('abas').querySelectorAll('.aba').forEach(b => { b.querySelector('.cont').textContent = estado.abas[b.dataset.codigo].linhas.length; });
+    const t = TIPOS[a.tipo];
+    const outras = estado.abas.filter(x => x.id !== a.id);
+    painel.innerHTML = `
+      <div class="cabecalho-aba">
+        <h3><span class="aba" style="padding:0;"><span class="tipo ${a.tipo}">${a.tipo}</span></span> <span id="tituloAba">${esc(t.rotulo)} — ${esc(nomeAba(a))}</span></h3>
+        <div class="linha-botoes">
+          ${outras.length ? `<select id="copiarDe" style="font-size:0.78rem;padding:0.35rem;border:1px solid var(--line);border-radius:6px;">
+            <option value="">Copiar dados do PAGPDT de…</option>${outras.map(x => `<option value="${x.id}">${esc(nomeAba(x))}</option>`).join('')}</select>` : ''}
+          <button type="button" class="pequeno" data-acao="renomear">Renomear</button>
+          <button type="button" class="pequeno perigo" data-acao="excluirAba">Excluir aba</button>
+        </div>
+      </div>
+      <div class="campos">
+        <div class="campo"><label>Código SIGRH</label>${t.codigos.length > 1
+          ? `<select class="mono${a.codigo ? '' : ' invalido'}" data-campo="codigo">${a.codigo ? '' : '<option value="">— selecione —</option>'}${t.codigos.map(c => `<option value="${c}"${c === a.codigo ? ' selected' : ''}>${c}</option>`).join('')}</select>`
+          : `<input class="mono" value="${esc(a.codigo)}" readonly>`}</div>
+        <div class="campo"><label>Nº da empresa</label><input class="mono" data-cab="empresa" maxlength="3" inputmode="numeric" placeholder="000" value="${esc(a.cab.empresa)}"></div>
+        <div class="campo"><label>Nº do PAGPDT</label><input class="mono" data-cab="pedido" maxlength="6" inputmode="numeric" placeholder="000000" value="${esc(a.cab.pedido)}"></div>
+        <div class="campo"><label>Ano</label><input class="mono" data-cab="ano" maxlength="4" inputmode="numeric" placeholder="AAAA" value="${esc(a.cab.ano)}"></div>
+        <div class="campo"><label>Natureza</label><input class="mono" data-cab="natureza" maxlength="2" inputmode="numeric" placeholder="00" value="${esc(a.cab.natureza)}"></div>
+        <div class="campo"><label>Referência inicial</label><input type="month" class="mono" data-campo="refIni" value="${esc(a.refIni)}"></div>
+        <div class="campo"><label>Referência final</label><input type="month" class="mono" data-campo="refFin" value="${esc(a.refFin)}"></div>
+        ${a.tipo === 'IT' ? `<div class="campo"><label>Valor da hora (R$)</label><input class="mono" data-campo="valorHora" inputmode="decimal" value="${esc(numBR(a.valorHora, 2))}"></div>` : ''}
+      </div>
+      <p class="regra"><strong>Regra:</strong> <code>${esc(t.regra)}</code></p>
+      <div class="leiaute" id="exemploLinha"></div>
+
+      <div class="barra-inclusao" style="--ncampos:${t.usaBase ? 2 : 1};">
+        <div class="campo">
+          <label for="buscaServidor">Servidor — matrícula ou nome</label>
+          <input type="text" id="buscaServidor" list="listaServidores" autocomplete="off" placeholder="Digite a matrícula ou parte do nome">
+        </div>
+        ${t.usaBase ? `<div class="campo"><label for="baseNovo">Base de cálculo (R$)</label><input type="text" id="baseNovo" class="mono" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>` : ''}
+        <div class="campo"><label for="horasNovo">Horas (h:mm)</label><input type="text" id="horasNovo" class="mono" autocomplete="off" placeholder="7:30"></div>
+        <button type="button" class="salvar" data-acao="incluir">+ Incluir</button>
+        <button type="button" data-acao="colar" title="Incluir vários servidores de uma vez">Colar lista…</button>
+      </div>
+
+      <div class="resumo-grid" id="resumoAba"></div>
+
+      <div class="tabela-wrapper">
+        <table class="pdt">
+          <thead><tr><th>#</th><th>Matrícula</th><th>Nome</th>${t.usaBase ? '<th class="num">Base de cálculo (R$)</th>' : ''}<th class="num">Horas (h:mm)</th>${a.tipo === 'AN' ? '<th class="num">Horas reais</th>' : ''}<th class="num">Valor (R$)</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="barra-acao">
+        <button type="button" class="primaria btn-txt" data-acao="txt">Gerar bloco de notas (TXT)</button>
+        <button type="button" data-acao="excel">Exportar Excel</button>
+        <button type="button" class="perigo" data-acao="limparLista">Limpar lista desta aba</button>
+      </div>`;
+    renderizarTabela();
+    renderizarResumo();
   }
 
   function renderizarTabela(){
-    const a = aba();
+    const a = aba(); if(!a) return;
+    const t = TIPOS[a.tipo];
+    const ncol = 6 + (t.usaBase ? 1 : 0) + (a.tipo === 'AN' ? 1 : 0);
+    const tb = $('tbody');
     if(!a.linhas.length){
-      $('tbody').innerHTML = `<tr><td colspan="6" class="vazio">Nenhum servidor na lista do código ${estado.abaAtiva}. Informe a matrícula ou o nome acima e clique em “+ Incluir”.</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="${ncol}" class="vazio">Nenhum servidor nesta aba. Informe a matrícula ou o nome acima e clique em “+ Incluir”.</td></tr>`;
       return;
     }
-    const t = totaisAba(a);
-    $('tbody').innerHTML = a.linhas.map((l, i) => {
+    const tot = totaisAba(a);
+    tb.innerHTML = a.linhas.map((l, i) => {
+      const c = calcularLinha(a, l);
       const h = Number(l.horas) || 0;
       return `<tr data-mat="${esc(l.matricula)}">
         <td class="mono">${i + 1}</td>
         <td class="mono">${esc(matFmt(l.matricula))}</td>
         <td>${esc(l.nome) || '—'}${l.foraRelacao ? '<span class="tag alerta" title="Matrícula não consta na relação de servidores importada">fora da relação</span>' : ''}</td>
-        <td class="num"><input class="horas${h > 0 ? '' : ' invalido'}" inputmode="decimal" value="${esc(h ? numBR(h) : '')}" placeholder="0"></td>
-        <td class="num" data-valor>${moeda(valorLinha(h, a.valorHora))}</td>
-        <td style="text-align:right;"><button type="button" class="icon-btn del" data-excluir title="Retirar da lista">🗑</button></td>
+        ${t.usaBase ? `<td class="num"><input class="cel base${l.base > 0 ? '' : ' invalido'}" data-col="base" inputmode="decimal" value="${esc(l.base > 0 ? numBR(l.base, 2) : '')}" placeholder="0,00"></td>` : ''}
+        <td class="num"><input class="cel${h > 0 ? '' : ' invalido'}" data-col="horas" value="${esc(fmtHoras(h))}" placeholder="0:00"></td>
+        ${a.tipo === 'AN' ? `<td class="num" data-reais>${c.horasReais ? numBR(c.horasReais, 2) : '—'}</td>` : ''}
+        <td class="num" data-valor>${c.valor ? moeda(c.valor) : '—'}</td>
+        <td style="text-align:right;"><button type="button" class="icon-btn del" data-acao="excluirLinha" title="Retirar da lista">🗑</button></td>
       </tr>`;
-    }).join('') + `<tr class="total"><td colspan="3">TOTAL — ${t.qtd} servidor(es)</td><td class="num" data-tot="horas">${numBR(t.horas)}</td><td class="num" data-tot="valor">${moeda(t.valor)}</td><td></td></tr>`;
+    }).join('') + `<tr class="total"><td colspan="${t.usaBase ? 4 : 3}">TOTAL — ${tot.qtd} servidor(es)</td><td class="num" data-tot="horas">${fmtHoras(tot.horas) || '0:00'}</td>${a.tipo === 'AN' ? '<td></td>' : ''}<td class="num" data-tot="valor">${moeda(tot.valor)}</td><td></td></tr>`;
   }
 
-  function renderizarParametrosAba(){
-    const a = aba();
-    $('tituloAba').textContent = `Código ${estado.abaAtiva} — lista de lançamento`;
-    $('refIni').value = a.refIni || '';
-    $('refFin').value = a.refFin || '';
-    $('valorHora').value = numBR(a.valorHora, 2);
-    $('btnGerarTxt').textContent = `Gerar bloco de notas (TXT) — código ${estado.abaAtiva}`;
-  }
-
-  function renderizarExemplo(){
-    const c = lerCab(false), a = aba();
-    const ref = (v) => (v || 'AAAA-MM').replace('-', '');
-    $('exemploLinha').textContent = 'Exemplo de linha: ' + c.empresa + c.pedido + c.ano + '17281830' + c.natureza + ref(a.refIni) + ref(a.refFin) + estado.abaAtiva +
-      String(Math.round(valorLinha(10, a.valorHora) * 100)).padStart(11, '0') + '   (matrícula 1.728.183-0, 10 h)';
+  function renderizarResumo(){
+    const a = aba(); if(!a) return;
+    const t = totaisAba(a);
+    $('resumoAba').innerHTML = `
+      <div class="resumo-card"><div class="rot">Servidores</div><div class="num">${t.qtd}</div></div>
+      <div class="resumo-card"><div class="rot">Horas informadas</div><div class="num">${fmtHoras(t.horas) || '0:00'}</div></div>
+      <div class="resumo-card"><div class="rot">Referência</div><div class="num" style="font-size:1.02rem;">${refBR(a.refIni)} a ${refBR(a.refFin)}</div></div>
+      <div class="resumo-card destaque"><div class="rot">Valor total — código ${esc(a.codigo || '—')}</div><div class="num">${moeda(t.valor)}</div></div>`;
+    const tr = $('tbody').querySelector('tr.total');
+    if(tr){ tr.querySelector('[data-tot="horas"]').textContent = fmtHoras(t.horas) || '0:00'; tr.querySelector('[data-tot="valor"]').textContent = moeda(t.valor); }
+    const c = lerCab(a, false), ref = (v) => (v || 'AAAA-MM').replace('-', '');
+    const ex = { matricula: '17281830', horas: 7.5, base: 5000 };
+    $('exemploLinha').textContent = 'Exemplo de linha: ' + c.empresa + c.pedido + c.ano + '17281830' + c.natureza + ref(a.refIni) + ref(a.refFin) + (a.codigo || '_____') +
+      String(Math.round(calcularLinha(a, ex).valor * 100)).padStart(11, '0') +
+      `   (matrícula 1.728.183-0, 7:30 h${TIPOS[a.tipo].usaBase ? ', base R$ 5.000,00' : ''})`;
+    $('tituloAba').textContent = `${TIPOS[a.tipo].rotulo} — ${nomeAba(a)}`;
   }
 
   function renderizar(){
+    if(!aba() && estado.abas.length) estado.abaAtiva = estado.abas[0].id;
     renderizarAbas();
-    renderizarParametrosAba();
-    renderizarTabela();
-    renderizarResumo();
-    renderizarExemplo();
+    renderizarAba();
   }
 
   // =====================================================================
-  // Cabeçalho fixo e geração do TXT
+  // Dados do pedido e geração do TXT
   // =====================================================================
-  function lerCab(marcar){
-    const campos = [
-      { id: 'ppEmpresa', chave: 'empresa', nome: 'Nº da empresa', tam: 3 },
-      { id: 'ppPedido', chave: 'pedido', nome: 'Nº do PAGPDT', tam: 6 },
-      { id: 'ppAno', chave: 'ano', nome: 'Ano', tam: 4, exato: true },
-      { id: 'ppNatureza', chave: 'natureza', nome: 'Natureza', tam: 2 }
-    ];
+  const CAMPOS_CAB = [
+    { chave: 'empresa', nome: 'Nº da empresa', tam: 3 },
+    { chave: 'pedido', nome: 'Nº do PAGPDT', tam: 6 },
+    { chave: 'ano', nome: 'Ano', tam: 4, exato: true },
+    { chave: 'natureza', nome: 'Natureza', tam: 2 }
+  ];
+  function lerCab(a, marcar){
     const erros = [], cab = {};
-    campos.forEach(c => {
-      const inp = $(c.id);
-      const v = inp.value.replace(/\D/g, '');
-      const invalido = !v || v.length > c.tam || (c.exato && !/^(19|20)\d\d$/.test(v));
-      if(marcar) inp.classList.toggle('invalido', invalido);
+    CAMPOS_CAB.forEach(c => {
+      const v = String(a.cab[c.chave] || '').replace(/\D/g, '');
+      const invalido = !v || v.length > c.tam || (!!c.exato && !/^(19|20)\d\d$/.test(v));
+      if(marcar){ const inp = $('painelAba').querySelector(`[data-cab="${c.chave}"]`); if(inp) inp.classList.toggle('invalido', invalido); }
       if(invalido) erros.push(c.exato ? `${c.nome} (4 dígitos)` : `${c.nome} (até ${c.tam} dígitos)`);
-      cab[c.chave] = v ? v.padStart(c.tam, '0') : '0'.repeat(c.tam).replace(/0/g, '_');
+      cab[c.chave] = v ? v.padStart(c.tam, '0') : '_'.repeat(c.tam);
     });
     cab.erros = erros;
     return cab;
   }
-
   function baixarTexto(texto, nome){
     const blob = new Blob([texto], { type: 'text/plain;charset=us-ascii' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = nome;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const el = document.createElement('a');
+    el.href = URL.createObjectURL(blob);
+    el.download = nome;
+    document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(() => URL.revokeObjectURL(el.href), 4000);
   }
-
   function gerarTxt(){
-    const cab = lerCab(true);
-    const a = aba(), codigo = estado.abaAtiva;
+    const a = aba(); if(!a) return;
+    const cab = lerCab(a, true);
     const erros = [...cab.erros];
     const refOk = (r) => /^\d{4}-(0[1-9]|1[0-2])$/.test(r || '');
-    $('refIni').classList.toggle('invalido', !refOk(a.refIni));
-    $('refFin').classList.toggle('invalido', !refOk(a.refFin));
+    const marcar = (sel, inv) => { const el = $('painelAba').querySelector(sel); if(el) el.classList.toggle('invalido', inv); };
+    marcar('[data-campo="refIni"]', !refOk(a.refIni));
+    marcar('[data-campo="refFin"]', !refOk(a.refFin));
+    if(!a.codigo) erros.push('Código SIGRH');
     if(!refOk(a.refIni)) erros.push('Referência inicial');
     if(!refOk(a.refFin)) erros.push('Referência final');
     if(refOk(a.refIni) && refOk(a.refFin) && a.refFin < a.refIni) erros.push('Referência final anterior à inicial');
-    if(!(a.valorHora > 0)) erros.push('Valor da hora');
-    if(!a.linhas.length) erros.push(`Lista do código ${codigo} vazia`);
+    if(a.tipo === 'IT' && !(a.valorHora > 0)) erros.push('Valor da hora');
+    if(!a.linhas.length) erros.push('Nenhum servidor na aba');
     if(erros.length){ aviso('Corrija antes de gerar o TXT: ' + erros.join(' · '), 7000); return; }
+    // Mesmo código, pedido e referência em outra aba = provável lançamento em dobro
+    const chave = (x) => { const c = lerCab(x, false); return [x.codigo, c.empresa, c.pedido, c.ano, x.refIni, x.refFin].join('|'); };
+    const iguais = estado.abas.filter(x => x.id !== a.id && chave(x) === chave(a));
+    if(iguais.length && !window.confirm(`Atenção: ${iguais.map(nomeAba).join(', ')} tem o mesmo código, pedido e referência desta aba — possível lançamento em dobro.\n\nGerar mesmo assim?`)) return;
     try{
-      const arq = montarLinhasPagpdt(a.linhas, { codigo, refIni: a.refIni, refFin: a.refFin, valorHora: a.valorHora }, cab);
-      if(!arq.linhas.length){ window.alert(`Nenhuma linha válida para o código ${codigo}.\n\n- ` + arq.problemas.join('\n- ')); return; }
+      const arq = montarLinhasPagpdt(a, cab);
+      if(!arq.linhas.length){ window.alert(`Nenhuma linha válida nesta aba.\n\n- ` + arq.problemas.join('\n- ')); return; }
       if(arq.problemas.length && !window.confirm(`${arq.problemas.length} servidor(es) ficarão FORA do arquivo:\n\n- ${arq.problemas.slice(0, 20).join('\n- ')}${arq.problemas.length > 20 ? `\n… e mais ${arq.problemas.length - 20}` : ''}\n\nGerar mesmo assim?`)) return;
-      const nome = `PAGPDT_${cab.empresa}_${cab.pedido}_${cab.ano}_${codigo}.txt`;
+      const nome = `PAGPDT_${cab.empresa}_${cab.pedido}_${cab.ano}_${a.codigo}_${a.refIni.replace('-', '')}.txt`;
       baixarTexto(arq.linhas.join('\r\n') + '\r\n', nome);
       aviso(`${nome}: ${arq.linhas.length} linha(s) · total ${moeda(arq.soma)}`, 7000);
     }catch(err){
@@ -700,64 +884,81 @@
   }
 
   // =====================================================================
-  // Excel (aba ativa)
+  // Excel da aba (com fórmulas, para conferência)
   // =====================================================================
   function exportarExcel(){
+    const a = aba(); if(!a) return;
     if(typeof XLSX === 'undefined') return aviso('Biblioteca de planilhas não carregou.');
-    const a = aba(), codigo = estado.abaAtiva, c = lerCab(false);
     if(!a.linhas.length) return aviso('Lista vazia.');
+    const t = TIPOS[a.tipo], c = lerCab(a, false);
+    const cabTab = a.tipo === 'IT'
+      ? ['Nº', 'MATRÍCULA', 'NOME', 'HORAS (h:mm)', 'HORAS (decimal)', 'VALOR DA HORA (R$)', 'VALOR (R$)']
+      : a.tipo === 'AN'
+        ? ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'HORAS REAIS', 'VALOR (R$)']
+        : ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'VALOR (R$)'];
     const aoa = [
-      [`LANÇAMENTO PAGPDT — CÓDIGO ${codigo}`],
-      [`Empresa ${c.empresa} · PAGPDT ${c.pedido}/${c.ano} · Natureza ${c.natureza} · Referência ${refBR(a.refIni)} a ${refBR(a.refFin)} · Valor da hora ${moeda(a.valorHora)}`],
+      [`LANÇAMENTO PAGPDT — ${t.rotulo.toUpperCase()} — CÓDIGO ${a.codigo || '—'}`],
+      [`Empresa ${c.empresa} · PAGPDT ${c.pedido}/${c.ano} · Natureza ${c.natureza} · Referência ${refBR(a.refIni)} a ${refBR(a.refFin)}`],
+      [`Regra: ${t.regra}${a.tipo === 'IT' ? ` (valor da hora ${moeda(a.valorHora)})` : ''}`],
       [],
-      ['Nº', 'MATRÍCULA', 'NOME', 'HORAS EXECUTADAS', 'VALOR DA HORA (R$)', 'VALOR (R$)']
+      cabTab
     ];
     const ini = aoa.length + 1;
     a.linhas.forEach((l, i) => {
-      const r = aoa.length + 1;
-      aoa.push([i + 1, matFmt(l.matricula), l.nome || '', Number(l.horas) || 0, a.valorHora, { f: `D${r}*E${r}`, v: valorLinha(Number(l.horas) || 0, a.valorHora) }]);
+      const r = aoa.length + 1, h = Number(l.horas) || 0, calc = calcularLinha(a, l);
+      if(a.tipo === 'IT') aoa.push([i + 1, matFmt(l.matricula), l.nome || '', fmtHoras(h), h, a.valorHora, { f: `ROUND(E${r}*F${r},2)`, v: calc.valor }]);
+      else if(a.tipo === 'AN') aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h,
+        { f: `ROUND(60*F${r}/52.5,2)`, v: calc.horasReais }, { f: `ROUND(D${r}/200*G${r}*0.25,2)`, v: calc.valor }]);
+      else aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h, { f: `ROUND(D${r}/200*F${r}*1.5,2)`, v: calc.valor }]);
     });
-    const fim = aoa.length;
-    const t = totaisAba(a);
-    aoa.push(['', '', 'TOTAL', { f: `SUM(D${ini}:D${fim})`, v: t.horas }, '', { f: `SUM(F${ini}:F${fim})`, v: t.valor }]);
+    const fim = aoa.length, tot = totaisAba(a);
+    const colH = a.tipo === 'IT' ? 'E' : 'F', colV = a.tipo === 'AN' ? 'H' : 'G';
+    const linhaTot = new Array(cabTab.length).fill('');
+    linhaTot[2] = 'TOTAL';
+    linhaTot[cabTab.indexOf('HORAS (decimal)')] = { f: `SUM(${colH}${ini}:${colH}${fim})`, v: tot.horas };
+    linhaTot[cabTab.length - 1] = { f: `SUM(${colV}${ini}:${colV}${fim})`, v: tot.valor };
+    aoa.push(linhaTot);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 45 }, { wch: 12 }, { wch: 14 }, { wch: 15 }];
-    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }];
+    ws['!cols'] = cabTab.map((h, i) => ({ wch: i === 2 ? 42 : i === 0 ? 5 : 15 }));
+    ws['!merges'] = [0, 1, 2].map(r => ({ s: { r, c: 0 }, e: { r, c: cabTab.length - 1 } }));
+    const letras = 'ABCDEFGH';
     for(let r = ini; r <= fim + 1; r++){
-      ['D', 'E', 'F'].forEach(col => { const cel = ws[col + r]; if(cel) cel.z = col === 'D' ? '#,##0.00' : '"R$" #,##0.00'; });
+      cabTab.forEach((h, i) => {
+        const cel = ws[letras[i] + r]; if(!cel) return;
+        if(/R\$/.test(h)) cel.z = '"R$" #,##0.00';
+        else if(/decimal|REAIS/.test(h)) cel.z = '#,##0.00##';
+      });
     }
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, `Código ${codigo}`);
-    XLSX.writeFile(wb, `PAGPDT_${c.pedido.replace(/_/g, '')}_${c.ano.replace(/_/g, '')}_${codigo}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, `${a.tipo} ${a.codigo || ''}`.trim());
+    XLSX.writeFile(wb, `PAGPDT_${t.curto.replace(/\W+/g, '_')}_${a.codigo || 'sem-codigo'}_${(a.refIni || '').replace('-', '')}.xlsx`);
   }
 
   // =====================================================================
   // Persistência — rascunho (Firestore + IndexedDB) e histórico
   // =====================================================================
-  function serializar(incluirRelacao){
+  function serializar(incluirRelacao, comValores){
     const base = {
-      versao: 1, salvoEm: Date.now(), abaAtiva: estado.abaAtiva,
-      cab: { empresa: $('ppEmpresa').value, pedido: $('ppPedido').value, ano: $('ppAno').value, natureza: $('ppNatureza').value },
-      abas: JSON.parse(JSON.stringify(estado.abas))
+      versao: 2, salvoEm: Date.now(), abaAtiva: estado.abaAtiva,
+      abas: estado.abas.map(a => ({
+        id: a.id, tipo: a.tipo, codigo: a.codigo, nome: a.nome, cab: { ...a.cab }, refIni: a.refIni, refFin: a.refFin,
+        valorHora: a.valorHora,
+        linhas: a.linhas.map(l => {
+          const o = { matricula: l.matricula, nome: l.nome, horas: Number(l.horas) || 0, base: l.base == null ? null : Number(l.base), foraRelacao: !!l.foraRelacao };
+          if(comValores){ const c = calcularLinha(a, l); o.valor = c.valor; if(c.horasReais != null) o.horasReais = c.horasReais; }
+          return o;
+        })
+      }))
     };
     if(incluirRelacao) base.relacao = JSON.parse(JSON.stringify(estado.relacao));
-    return base;
+    return JSON.parse(JSON.stringify(base));
   }
   function aplicarEstado(s, manterRelacao){
-    if(!s) return;
-    const c = s.cab || {};
-    $('ppEmpresa').value = c.empresa || ''; $('ppPedido').value = c.pedido || '';
-    $('ppAno').value = c.ano || ''; $('ppNatureza').value = c.natureza || '';
-    CODIGOS.forEach(cod => {
-      const a = (s.abas || {})[cod] || {};
-      estado.abas[cod] = {
-        refIni: a.refIni || '', refFin: a.refFin || '',
-        valorHora: Number(a.valorHora) > 0 ? Number(a.valorHora) : VALOR_HORA_PADRAO,
-        linhas: (a.linhas || []).map(l => ({ matricula: normMat(l.matricula), nome: l.nome || '', horas: Number(l.horas) || 0, foraRelacao: !!l.foraRelacao }))
-      };
-    });
-    if(!manterRelacao && s.relacao) estado.relacao = { arquivo: s.relacao.arquivo || '', importadoEm: s.relacao.importadoEm || '', servidores: s.relacao.servidores || [] };
-    if(CODIGOS.includes(s.abaAtiva)) estado.abaAtiva = s.abaAtiva;
+    const m = migrarEstado(s);
+    if(!m) return;
+    estado.abas = m.abas;
+    estado.abaAtiva = m.abas.some(a => a.id === m.abaAtiva) ? m.abaAtiva : (m.abas[0] ? m.abas[0].id : null);
+    if(!manterRelacao && m.relacao) estado.relacao = { arquivo: m.relacao.arquivo || '', importadoEm: m.relacao.importadoEm || '', servidores: m.relacao.servidores || [] };
     reconstruirIndice();
     renderizar();
   }
@@ -791,7 +992,8 @@
     $('indicadorRascunho').textContent = 'Salvando rascunho…';
     clearTimeout(timerRascunho);
     timerRascunho = setTimeout(async () => {
-      const dados = serializar(true);
+      timerRascunho = null;
+      const dados = serializar(true, false);
       try{ await idbGravar(dados); }catch(e){ console.warn('Cópia local não gravada:', e); }
       if(!fb){ $('indicadorRascunho').textContent = 'Rascunho guardado neste navegador (banco de dados indisponível).'; return; }
       try{
@@ -806,11 +1008,29 @@
       }
     }, 900);
   }
+  // Página fechada/recarregada com alteração ainda não gravada: grava a cópia local imediatamente
+  // (gravação síncrona em localStorage: o IndexedDB é assíncrono e pode não concluir antes de a página fechar)
+  const CHAVE_PENDENTE = 'pagpdt-rascunho-pendente';
+  function gravarPendente(){
+    if(!timerRascunho || modoEdicaoHistorico) return;
+    clearTimeout(timerRascunho); timerRascunho = null;
+    const dados = serializar(true, false);
+    try{ localStorage.setItem(CHAVE_PENDENTE, JSON.stringify(dados)); }catch(e){ /* armazenamento indisponível */ }
+    idbGravar(dados).catch(() => {});
+    if(fb) salvarEstadoModulo(CHAVE_RASCUNHO, dados).catch(() => {});
+  }
+  window.addEventListener('pagehide', gravarPendente);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') gravarPendente(); });
 
   async function carregarRascunho(){
     let doBanco = null, local = null;
     try{ doBanco = await obterEstadoModulo(CHAVE_RASCUNHO); }catch(e){ /* sem banco */ }
     try{ local = await idbLer(); }catch(e){ /* sem IndexedDB */ }
+    try{
+      const pend = JSON.parse(localStorage.getItem(CHAVE_PENDENTE) || 'null');
+      if(pend && (!local || (pend.salvoEm || 0) > (local.salvoEm || 0))){ local = pend; idbGravar(pend).catch(() => {}); }
+      localStorage.removeItem(CHAVE_PENDENTE);
+    }catch(e){ /* armazenamento indisponível */ }
     const escolhido = (local && (!doBanco || (local.salvoEm || 0) >= (doBanco.salvoEm || 0))) ? local : doBanco;
     if(escolhido){
       aplicarEstado(escolhido, false);
@@ -821,21 +1041,23 @@
   }
 
   async function salvarHistorico(){
-    const cab = lerCab(true);
-    if(cab.erros.length){ aviso('Preencha os dados fixos: ' + cab.erros.join(' · '), 6000); return; }
-    const resumo = CODIGOS.map(c => ({ codigo: c, ...totaisAba(estado.abas[c]) }));
+    const usadas = estado.abas.filter(a => a.linhas.length);
+    if(!usadas.length){ aviso('Nenhuma aba com servidores.'); return; }
+    const pendentes = usadas.filter(a => lerCab(a, false).erros.length || !a.codigo || !a.refIni);
+    if(pendentes.length && !window.confirm(`${pendentes.length} aba(s) com código, dados do PAGPDT ou referência incompletos:\n- ${pendentes.map(nomeAba).join('\n- ')}\n\nSalvar mesmo assim?`)) return;
+    const resumo = usadas.map(a => ({ tipo: a.tipo, rotulo: TIPOS[a.tipo].rotulo, codigo: a.codigo, nome: nomeAba(a), pedido: a.cab.pedido, refIni: a.refIni, refFin: a.refFin, ...totaisAba(a) }));
     const totalGeral = r2(resumo.reduce((s, x) => s + x.valor, 0));
-    if(!resumo.some(x => x.qtd)){ aviso('Nenhum código com servidores na lista.'); return; }
-    const dados = JSON.parse(JSON.stringify({
-      ...serializar(false),
-      titulo: `PAGPDT ${cab.pedido}/${cab.ano} — empresa ${cab.empresa} — natureza ${cab.natureza}`,
-      competenciaLabel: CODIGOS.map(c => estado.abas[c].refIni).filter(Boolean).map(refBR)[0] || '',
-      resumoCodigos: resumo,
+    const refs = [...new Set(usadas.map(a => a.refIni).filter(Boolean))].sort();
+    const dados = {
+      ...serializar(false, true),
+      titulo: `PAGPDT — ${resumo.map(x => `${x.tipo} ${x.codigo || '—'}`).join(' · ')}`,
+      competenciaLabel: refs.length ? refs.map(refBR).join(', ') : '',
+      resumoAbas: resumo,
       totalLinhas: resumo.reduce((s, x) => s + x.qtd, 0),
-      totalServidores: new Set(CODIGOS.flatMap(c => estado.abas[c].linhas.map(l => l.matricula))).size,
+      totalServidores: new Set(usadas.flatMap(a => a.linhas.map(l => l.matricula))).size,
       totalAtualizado: totalGeral,
       totalFinal: moeda(totalGeral)
-    }));
+    };
     $('btnSalvar').disabled = true;
     try{
       if(editandoId){ await atualizarAcerto(editandoId, TIPO_ACERTO, dados); aviso('Registro do histórico atualizado.'); }
@@ -846,7 +1068,6 @@
       $('btnSalvar').disabled = false;
     }
   }
-
   async function carregarParaEdicao(id){
     await carregarRascunho(); // traz a relação de servidores
     try{
@@ -875,82 +1096,129 @@
   dz.addEventListener('drop', (e) => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) importarRelacao(f); });
   $('btnModeloRelacao').addEventListener('click', baixarModeloRelacao);
   $('btnLimparRelacao').addEventListener('click', () => {
-    if(!estado.relacao.servidores.length || !window.confirm('Remover a relação de servidores? As listas dos códigos são mantidas.')) return;
+    if(!estado.relacao.servidores.length || !window.confirm('Remover a relação de servidores? As abas de lançamento são mantidas.')) return;
     estado.relacao = { arquivo: '', importadoEm: '', servidores: [] };
     reconstruirIndice(); agendarRascunho();
   });
 
-  ['ppEmpresa', 'ppPedido', 'ppAno', 'ppNatureza'].forEach(id => $(id).addEventListener('input', () => {
-    const so = $(id).value.replace(/\D/g, '');
-    if(so !== $(id).value) $(id).value = so;
-    $(id).classList.remove('invalido');
-    renderizarExemplo(); agendarRascunho();
-  }));
-
-  $('abas').addEventListener('click', (e) => {
-    const b = e.target.closest('.aba');
-    if(!b || b.dataset.codigo === estado.abaAtiva) return;
-    estado.abaAtiva = b.dataset.codigo;
+  // Barra de abas
+  $('barraAbas').addEventListener('click', (e) => {
+    if(e.target.closest('#btnNovaAba')) return abrirNovaAba();
+    const b = e.target.closest('.aba[data-aba]');
+    if(!b || b.dataset.aba === estado.abaAtiva) return;
+    estado.abaAtiva = b.dataset.aba;
     renderizar(); agendarRascunho();
   });
 
-  $('refIni').addEventListener('change', () => {
-    const a = aba(); a.refIni = $('refIni').value;
-    if(a.refIni && (!a.refFin || a.refFin < a.refIni)) a.refFin = a.refIni; // atalho: mesma competência
-    $('refIni').classList.remove('invalido');
-    renderizarParametrosAba(); renderizarResumo(); renderizarExemplo(); agendarRascunho();
+  // Modal nova aba
+  $('opcoesTipo').addEventListener('click', (e) => {
+    const op = e.target.closest('.opcao-tipo');
+    if(!op) return;
+    tipoEscolhido = op.dataset.tipo;
+    $('opcoesTipo').querySelectorAll('.opcao-tipo').forEach(x => x.classList.toggle('marcada', x === op));
+    atualizarCodigosNovaAba();
   });
-  $('refFin').addEventListener('change', () => {
-    aba().refFin = $('refFin').value; $('refFin').classList.remove('invalido');
-    renderizarResumo(); renderizarExemplo(); agendarRascunho();
-  });
-  $('valorHora').addEventListener('change', () => {
-    const v = parseNumero($('valorHora').value);
-    if(v == null || v <= 0){ aviso('Valor da hora inválido.'); $('valorHora').value = numBR(aba().valorHora, 2); return; }
-    aba().valorHora = r2(v);
-    renderizar(); agendarRascunho();
-  });
+  $('btnCriarAba').addEventListener('click', criarAba);
 
-  $('btnIncluir').addEventListener('click', incluirDaBarra);
-  $('buscaServidor').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); $('horasNovo').focus(); } });
-  $('horasNovo').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); incluirDaBarra(); } });
-
-  $('tbody').addEventListener('input', (e) => {
-    const inp = e.target.closest('input.horas');
-    if(!inp) return;
-    const tr = inp.closest('tr');
-    const l = aba().linhas.find(x => x.matricula === tr.dataset.mat);
-    if(!l) return;
-    const v = parseNumero(inp.value);
-    const valido = inp.value.trim() === '' || (v != null && v >= 0);
-    l.horas = valido && v ? v : 0;
-    inp.classList.toggle('invalido', !(l.horas > 0));
-    tr.querySelector('[data-valor]').textContent = moeda(valorLinha(l.horas, aba().valorHora));
-    renderizarResumo(); agendarRascunho();
+  // Painel da aba (delegação)
+  const painel = $('painelAba');
+  painel.addEventListener('input', (e) => {
+    const a = aba(); if(!a) return;
+    const el = e.target;
+    if(el.dataset.cab){
+      const so = el.value.replace(/\D/g, '');
+      if(so !== el.value) el.value = so;
+      a.cab[el.dataset.cab] = so;
+      el.classList.remove('invalido');
+      renderizarResumo(); agendarRascunho();
+      return;
+    }
+    if(el.dataset.col){
+      const l = a.linhas.find(x => x.matricula === el.closest('tr').dataset.mat);
+      if(!l) return;
+      if(el.dataset.col === 'horas'){ const h = parseHoras(el.value); l.horas = h > 0 ? h : 0; el.classList.toggle('invalido', !(l.horas > 0)); }
+      else{ const b = parseNumero(el.value); l.base = b > 0 ? b : null; el.classList.toggle('invalido', !(l.base > 0)); }
+      const c = calcularLinha(a, l), tr = el.closest('tr');
+      tr.querySelector('[data-valor]').textContent = c.valor ? moeda(c.valor) : '—';
+      const re = tr.querySelector('[data-reais]'); if(re) re.textContent = c.horasReais ? numBR(c.horasReais, 2) : '—';
+      renderizarResumo(); renderizarAbas(); agendarRascunho();
+    }
   });
-  $('tbody').addEventListener('focusout', (e) => {
-    const inp = e.target.closest('input.horas');
-    if(inp){ const v = parseNumero(inp.value); if(v != null && v > 0) inp.value = numBR(v); }
+  painel.addEventListener('change', (e) => {
+    const a = aba(); if(!a) return;
+    const el = e.target;
+    if(el.id === 'copiarDe' && el.value){
+      const o = estado.abas.find(x => x.id === el.value);
+      if(o){ Object.assign(a.cab, o.cab); a.refIni = o.refIni; a.refFin = o.refFin; renderizar(); agendarRascunho(); aviso(`Dados do PAGPDT copiados de ${nomeAba(o)}.`); }
+      return;
+    }
+    const campo = el.dataset.campo;
+    if(!campo) return;
+    if(campo === 'codigo'){ a.codigo = el.value; renderizar(); }
+    else if(campo === 'refIni'){ a.refIni = el.value; if(a.refIni && (!a.refFin || a.refFin < a.refIni)) a.refFin = a.refIni; renderizar(); }
+    else if(campo === 'refFin'){ a.refFin = el.value; el.classList.remove('invalido'); renderizarResumo(); renderizarAbas(); }
+    else if(campo === 'valorHora'){
+      const v = parseNumero(el.value);
+      if(!(v > 0)){ aviso('Valor da hora inválido.'); el.value = numBR(a.valorHora, 2); return; }
+      a.valorHora = r2(v); renderizarTabela(); renderizarResumo(); renderizarAbas();
+      el.value = numBR(a.valorHora, 2);
+    }
+    agendarRascunho();
   });
-  $('tbody').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-excluir]');
+  painel.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if(el.dataset.col === 'horas'){ const h = parseHoras(el.value); if(h > 0) el.value = fmtHoras(h); }
+    if(el.dataset.col === 'base'){ const b = parseNumero(el.value); if(b > 0) el.value = numBR(b, 2); }
+  });
+  painel.addEventListener('keydown', (e) => {
+    if(e.key !== 'Enter') return;
+    if(e.target.id === 'buscaServidor'){ e.preventDefault(); ($('baseNovo') || $('horasNovo')).focus(); }
+    else if(e.target.id === 'baseNovo'){ e.preventDefault(); $('horasNovo').focus(); }
+    else if(e.target.id === 'horasNovo'){ e.preventDefault(); incluirDaBarra(); }
+  });
+  painel.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-acao]');
     if(!b) return;
-    const mat = b.closest('tr').dataset.mat;
-    aba().linhas = aba().linhas.filter(x => x.matricula !== mat);
-    renderizar(); agendarRascunho();
+    const a = aba(); if(!a) return;
+    switch(b.dataset.acao){
+      case 'incluir': incluirDaBarra(); break;
+      case 'txt': gerarTxt(); break;
+      case 'excel': exportarExcel(); break;
+      case 'colar': {
+        const comBase = TIPOS[a.tipo].usaBase;
+        $('tituloColar').textContent = `Colar lista — ${nomeAba(a)}`;
+        $('instrucaoColar').innerHTML = comBase
+          ? `Uma linha por servidor: <strong>matrícula ou nome</strong>, <strong>base de cálculo</strong> e <strong>horas</strong>, separados por tabulação (colado do Excel) ou ponto e vírgula.<br><span style="color:var(--ink-soft);">Ex.: <code>1728183-0; 5.000,00; 7:30</code></span>`
+          : `Uma linha por servidor: <strong>matrícula ou nome</strong> e <strong>horas</strong>, separados por tabulação (colado do Excel), ponto e vírgula ou espaço.<br><span style="color:var(--ink-soft);">Ex.: <code>1728183-0; 12:00</code></span>`;
+        $('resultadoColar').hidden = true;
+        $('modalColar').classList.add('aberto');
+        setTimeout(() => $('textoColar').focus(), 50);
+        break;
+      }
+      case 'limparLista':
+        if(!a.linhas.length || !window.confirm(`Remover todos os servidores de “${nomeAba(a)}”?`)) return;
+        a.linhas = []; renderizar(); agendarRascunho(); break;
+      case 'excluirLinha': {
+        const mat = b.closest('tr').dataset.mat;
+        a.linhas = a.linhas.filter(x => x.matricula !== mat);
+        renderizarTabela(); renderizarResumo(); renderizarAbas(); agendarRascunho(); break;
+      }
+      case 'renomear': {
+        const n = window.prompt('Nome da aba (em branco = nome automático):', a.nome || nomeAba(a));
+        if(n === null) return;
+        a.nome = n.trim() === nomeAba({ ...a, nome: '' }) ? '' : n.trim();
+        renderizar(); agendarRascunho(); break;
+      }
+      case 'excluirAba':
+        if(!window.confirm(`Excluir a aba “${nomeAba(a)}”${a.linhas.length ? ` e seus ${a.linhas.length} servidor(es)` : ''}?`)) return;
+        estado.abas = estado.abas.filter(x => x.id !== a.id);
+        estado.abaAtiva = estado.abas.length ? estado.abas[estado.abas.length - 1].id : null;
+        renderizar(); agendarRascunho(); break;
+    }
   });
 
-  $('btnGerarTxt').addEventListener('click', gerarTxt);
-  $('btnExcel').addEventListener('click', exportarExcel);
-  $('btnLimparAba').addEventListener('click', () => {
-    if(!aba().linhas.length || !window.confirm(`Remover todos os servidores da lista do código ${estado.abaAtiva}?`)) return;
-    aba().linhas = [];
-    renderizar(); agendarRascunho();
-  });
-  $('btnSalvar').addEventListener('click', salvarHistorico);
-
-  $('btnColar').addEventListener('click', () => { $('resultadoColar').hidden = true; $('tituloColar').textContent = `Colar lista — código ${estado.abaAtiva}`; $('modalColar').classList.add('aberto'); setTimeout(() => $('textoColar').focus(), 50); });
   $('btnProcessarColar').addEventListener('click', processarColar);
+  $('btnSalvar').addEventListener('click', salvarHistorico);
   document.querySelectorAll('.modal-fundo').forEach(m => m.addEventListener('click', (e) => { if(e.target === m || e.target.hasAttribute('data-fechar')) m.classList.remove('aberto'); }));
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape') document.querySelectorAll('.modal-fundo').forEach(m => m.classList.remove('aberto')); });
 
@@ -976,7 +1244,7 @@
       else text.textContent = 'sem conexão — configure assets/firebase-config.js';
     });
     fb.observarLogin((u) => {
-      if(u){ usuarioEmail = u.email || ''; $('login-info').style.display = 'flex'; $('login-text').textContent = u.email; }
+      if(u){ $('login-info').style.display = 'flex'; $('login-text').textContent = u.email; }
     });
     $('btn-sair').addEventListener('click', async (e) => { e.preventDefault(); await fb.logout(); window.location.reload(); });
     fb.exigirLogin(async () => {
@@ -987,7 +1255,7 @@
   })();
 
   // Exposto apenas para testes automatizados
-  window.__pagpdt = { montarLinhasPagpdt, interpretarRelacao, resolverServidor, mat8, matFmt, estado };
+  window.__pagpdt = { TIPOS, calcularLinha, montarLinhasPagpdt, parseHoras, fmtHoras, migrarEstado, estado };
 </script>
 </body>
 </html>

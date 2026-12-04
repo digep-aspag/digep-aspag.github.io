@@ -638,33 +638,43 @@
       };
     }
 
-    // Lançamento PAGPDT: um pedido (empresa/nº/ano/natureza) com listas por código (10269, 10281, 10775).
-    // Cada linha do detalhe = um servidor em um código (horas × valor da hora).
+    // Lançamento PAGPDT: cada aba é um lançamento (Indenização de Transporte, Adicional Noturno ou
+    // Horas Extras) com código e pedido próprios. Cada linha do detalhe = um servidor em uma aba.
+    // Registros da versão 1 (listas fixas por código, horas × valor da hora) continuam legíveis.
     if (registro.tipo === 'lancamento-pagpdt') {
-      const cab = d.cab || {};
-      const abas = d.abas || {};
       const refBR = (r) => /^\d{4}-\d{2}$/.test(r || '') ? `${r.slice(5, 7)}/${r.slice(0, 4)}` : '—';
-      const codigos = Object.keys(abas).filter((c) => (abas[c].linhas || []).length).sort();
+      const horasBR = (h) => {
+        const min = h * 60, inteiro = Math.round(min);
+        return Math.abs(min - inteiro) < 1e-6 ? `${Math.floor(inteiro / 60)}:${String(inteiro % 60).padStart(2, '0')}` : h.toLocaleString('pt-BR');
+      };
+      const ROTULO = { IT: 'Indeniz. Transporte', AN: 'Adic. Noturno', HE: 'Horas Extras' };
+      const abas = Array.isArray(d.abas)
+        ? d.abas
+        : Object.keys(d.abas || {}).map((c) => ({ tipo: 'IT', codigo: c, cab: d.cab || {}, ...d.abas[c] }));
+      const usadas = abas.filter((a) => (a.linhas || []).length);
       const linhas = [];
-      codigos.forEach((c) => {
-        const a = abas[c];
-        const vh = Number(a.valorHora) || 0;
+      usadas.forEach((a) => {
         (a.linhas || []).forEach((l) => {
           const h = Number(l.horas) || 0;
+          const valor = l.valor != null ? l.valor : (a.tipo === 'IT' ? Math.round(h * (Number(a.valorHora) || 0) * 100) / 100 : null);
           linhas.push({
-            codigo: c,
-            descricao: `${l.matricula || ''} ${l.nome || ''} — ${h.toLocaleString('pt-BR')} h · ref. ${refBR(a.refIni)} a ${refBR(a.refFin)}`,
-            valor: formatarMoedaSimples(Math.round(h * vh * 100) / 100)
+            codigo: a.codigo || '—',
+            descricao: `${ROTULO[a.tipo] || a.tipo} · ${l.matricula || ''} ${l.nome || ''} — ${horasBR(h)} h` +
+              (l.base ? ` · base ${formatarMoedaSimples(Number(l.base))}` : '') +
+              (l.horasReais != null ? ` · ${String(l.horasReais).replace('.', ',')} h reais` : '') +
+              ` · ref. ${refBR(a.refIni)} a ${refBR(a.refFin)}`,
+            valor: valor != null ? formatarMoedaSimples(valor) : '—'
           });
         });
       });
+      const pedidos = [...new Set(usadas.map((a) => (a.cab && a.cab.pedido) ? `${a.cab.pedido}/${a.cab.ano || ''}` : '').filter(Boolean))];
       return {
-        nome: d.titulo || `PAGPDT ${cab.pedido || ''}/${cab.ano || ''}`,
+        nome: d.titulo || 'Lançamento PAGPDT',
         matricula: d.competenciaLabel || '—',
         matriculaLabel: 'Referência',
-        cargo: `Código(s) ${codigos.join(', ') || '—'} · ${d.totalServidores || 0} servidor(es) · ${d.totalLinhas || 0} lançamento(s)`,
-        cargoLabel: 'Tipo',
-        processoSei: '',
+        cargo: `${usadas.map((a) => `${ROTULO[a.tipo] || a.tipo} ${a.codigo || '—'}`).join(' · ') || '—'} — ${d.totalServidores || 0} servidor(es) · ${d.totalLinhas || 0} lançamento(s)`,
+        cargoLabel: 'Abas',
+        processoSei: pedidos.length ? `PAGPDT nº ${pedidos.join(', ')}` : '',
         nascimento: '',
         admissao: '',
         exoneracao: '',
