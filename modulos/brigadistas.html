@@ -249,9 +249,6 @@
       <a href="correcao-folha-v09.html"><span class="selo" style="background:#C1560C;">CF</span> Correção de folha (v09)</a>
       <a href="inss.html"><span class="selo" style="background:#B45309;">INSS</span> Memória de Cálculo — INSS</a>
       <a href="atualizacao-lpa.html"><span class="selo" style="background:#0F766E;">LPA</span> Atualização LPA</a>
-      <a href="atualizacao-sindec.html"><span class="selo" style="background:#4338CA;">DEA</span> Atualização (SINDEC) - Passivo a Servidores</a>
-      <a href="atualizacao-sindec-debito.html"><span class="selo" style="background:#BE185D;">DEB</span> Atualização SINDEC - Débito em Apuração</a>
-      <a href="lancamento-pagpdt.html"><span class="selo" style="background:#0E7490;">PDT</span> Lançamento PAGPDT</a>
       <div class="divisor"></div>
       <a href="historico.html"><span class="selo" style="background:#E8A33D;color:var(--sidebar);">⏱</span> Histórico de acertos</a>
       <a href="manual-instrucao.html"><span class="selo" style="background:#7C93A2;">📘</span> Manual de Instrução</a>
@@ -831,6 +828,10 @@
         </tr>
       </tbody>
     </table>
+
+    <div style="margin:8px 0 0;">
+      <button type="button" class="btn-clear" id="adicionar-lancamento-manual" style="font-size:12px;padding:6px 12px;">+ ADICIONAR LANÇAMENTO</button>
+    </div>
 
     <table class="table-base results-table" style="margin-top:10px;">
       <tbody>
@@ -2009,6 +2010,25 @@
   };
 
   /* ========= Lançamentos manuais (ponto 3) ========= */
+  // ✅ Adiciona mais uma linha de lançamento manual no resumo, idêntica às 4
+  // linhas fixas (código, descrição, valor), com botão ✕ para excluí-la. A
+  // máscara, a caixa alta, o sinal pelo código e o total são tratados por
+  // delegação de eventos, então a linha nova já funciona sem registrar nada.
+  const adicionarLancamentoManual = () => {
+    if (!el.manualBody) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="text" class="manual-codigo rubrica-codigo-input" placeholder="00000" inputmode="numeric" maxlength="5" pattern="\\d{5}"></td>
+      <td><input type="text" class="manual-descricao rubrica-nome" placeholder="Descrição do lançamento manual" style="width:100%"></td>
+      <td><div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;">
+        <input type="text" inputmode="decimal" class="manual-valor rubrica-valor-input moeda-mask" placeholder="0,00" style="flex:1;min-width:0;">
+        <button type="button" class="manual-excluir btn-excluir-linha" title="Excluir este lançamento" style="flex:none;">✕</button>
+      </div></td>
+    `;
+    el.manualBody.appendChild(tr);
+    tr.querySelector(".manual-codigo")?.focus();
+  };
+
   const obterLancamentosManuais = () => {
     const cod = $$(".manual-codigo");
     const desc = $$(".manual-descricao");
@@ -2241,6 +2261,7 @@
     $$(".rubrica-nome").forEach(i=>i.value="");
     $$(".rubrica-valor").forEach(i=>i.value="0,00");
 
+    $$(".manual-excluir").forEach(b => b.closest("tr")?.remove());
     $$(".manual-codigo").forEach(i=>i.value="");
     $$(".manual-descricao").forEach(i=>i.value="");
     $$(".manual-valor").forEach(i=>{ i.value="0,00"; i.style.color=""; });
@@ -3249,9 +3270,18 @@ OBSERVAÇÕES:
     // ✅ Botão de adicionar mais uma linha na correção de INSS por competência
     $("#adicionar-linha-correcao-inss")?.addEventListener("click", adicionarLinhaCorrecaoInss);
 
+    // ✅ Botão de adicionar mais uma linha de lançamento manual no resumo
+    $("#adicionar-lancamento-manual")?.addEventListener("click", adicionarLancamentoManual);
+
     // ✅ Excluir linha (delegação de eventos — funciona em linhas estáticas e
     // nas adicionadas dinamicamente por "+ ADICIONAR MÊS")
     document.addEventListener("click", (ev) => {
+      const btnManual = ev.target.closest?.(".manual-excluir");
+      if (btnManual) {
+        btnManual.closest("tr")?.remove();
+        recalcularTotalNaTela();
+        return;
+      }
       const btnCorrecao = ev.target.closest?.(".correcao-inss-excluir");
       if (btnCorrecao) {
         btnCorrecao.closest(".correcao-inss-linha")?.remove();
@@ -3395,6 +3425,7 @@ OBSERVAÇÕES:
     const alvos = [
       { containerId: 'correcao-inss-faltas-body', selectorLinha: '.correcao-inss-linha', botaoId: 'adicionar-linha-correcao-inss' },
       { containerId: 'sigrh-body', selectorLinha: '.sigrh-linha', botaoId: 'sigrh-adicionar-linha' },
+      { containerId: 'manual-body', selectorLinha: 'tr', botaoId: 'adicionar-lancamento-manual' },
     ];
 
     alvos.forEach(({ containerId, selectorLinha, botaoId }) => {
