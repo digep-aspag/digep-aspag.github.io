@@ -95,6 +95,14 @@
   .tipo.IT{ background:var(--tipo-it); } .tipo.AN{ background:var(--tipo-an); } .tipo.HE{ background:var(--tipo-he); }
   .aba.ativa.IT{ border-bottom-color:var(--tipo-it); } .aba.ativa.AN{ border-bottom-color:var(--tipo-an); } .aba.ativa.HE{ border-bottom-color:var(--tipo-he); }
 
+  /* subabas por código (Indenização de Transporte) */
+  .subabas{ display:flex; gap:0.4rem; flex-wrap:wrap; align-items:stretch; margin-top:1rem; padding:0.5rem; background:var(--pdt-claro); border:1px solid var(--pdt-borda); border-radius:8px; }
+  .subabas .rot-sub{ font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--pdt-escuro); align-self:center; margin:0 0.4rem 0 0.2rem; }
+  .subaba{ display:flex; flex-direction:column; align-items:flex-start; gap:0.1rem; padding:0.45rem 0.9rem; border:1px solid var(--pdt-borda); background:#fff; border-radius:6px; min-width:9.5rem; }
+  .subaba .cod{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:0.92rem; }
+  .subaba .det{ font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--ink-soft); }
+  .subaba.ativa{ background:var(--tipo-it); border-color:var(--tipo-it); color:#fff; }
+  .subaba.ativa .det{ color:#DDF3F8; }
   .painel-aba{ background:#fff; border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; padding:1rem 1.2rem 1.2rem; }
   .painel-aba .cabecalho-aba{ display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.9rem; }
   .painel-aba h3{ font-family:'Fraunces',serif; font-size:1.1rem; margin:0; display:flex; align-items:center; gap:0.5rem; }
@@ -257,7 +265,7 @@
     <div class="corpo">
       <div class="opcoes-tipo" id="opcoesTipo"></div>
       <div class="campos" style="margin-top:1rem;">
-        <div class="campo"><label for="novoCodigo">Código SIGRH</label><select id="novoCodigo" class="mono"></select></div>
+        <div class="campo"><label for="novoCodigo">Código(s) SIGRH</label><select id="novoCodigo" class="mono"></select></div>
         <div class="campo"><label for="novoCopiar">Copiar dados do PAGPDT de</label><select id="novoCopiar"></select></div>
       </div>
     </div>
@@ -312,7 +320,7 @@
   const TIPOS = {
     IT: {
       rotulo: 'Indenização de Transporte', curto: 'Indeniz. Transporte',
-      codigos: ['20269', '20281', '20775'], usaBase: false, valorHoraPadrao: 230,
+      codigos: ['20269', '20281', '20775'], multiCodigo: true, usaBase: false, valorHoraPadrao: 230,
       regra: 'Valor = horas × valor da hora',
       calcular(l, aba){
         const h = Number(l.horas) || 0, vh = Number(aba.valorHora) || 0;
@@ -493,41 +501,92 @@
     return exato.concat(semDv, inicio, meio).slice(0, max || 12);
   }
 
-  // Normaliza o estado salvo. Formato antigo (versão 1: três listas fixas por código, dados do
-  // pedido únicos) vira abas de Indenização de Transporte com o código em branco, para escolha.
+  // ---------------------------------------------------------------------
+  // Modelo das abas. Adicional Noturno e Horas Extras: um código e uma lista (a.linhas).
+  // Indenização de Transporte: uma subaba por código (a.listas[código]); a.codigo é a subaba
+  // ativa e a.linhas aponta para a lista dela (propriedade calculada), de modo que a inclusão,
+  // a edição e a exclusão de servidores funcionam igual nos três tipos.
+  // ---------------------------------------------------------------------
   let seqAba = 0;
   function novoIdAba(){ return 'A' + Date.now().toString(36) + (++seqAba); }
+  function multiCodigo(a){ return !!(a && TIPOS[a.tipo] && TIPOS[a.tipo].multiCodigo); }
+  function prepararAba(a){
+    if(multiCodigo(a)){
+      TIPOS[a.tipo].codigos.forEach(c => { if(!Array.isArray(a.listas[c])) a.listas[c] = []; });
+      if(!TIPOS[a.tipo].codigos.includes(a.codigo)) a.codigo = TIPOS[a.tipo].codigos[0];
+      Object.defineProperty(a, 'linhas', {
+        get(){ return this.listas[this.codigo]; },
+        set(v){ this.listas[this.codigo] = v; },
+        enumerable: false, configurable: true
+      });
+    }
+    return a;
+  }
   function abaVazia(tipo, codigo){
-    return { id: novoIdAba(), tipo, codigo: codigo || '', nome: '',
+    const a = { id: novoIdAba(), tipo, codigo: codigo || TIPOS[tipo].codigos[0], nome: '',
       cab: { empresa: '', pedido: '', ano: '', natureza: '' }, refIni: '', refFin: '',
-      valorHora: tipo === 'IT' ? TIPOS.IT.valorHoraPadrao : null, linhas: [] };
+      valorHora: tipo === 'IT' ? TIPOS.IT.valorHoraPadrao : null };
+    if(TIPOS[tipo].multiCodigo) a.listas = {}; else a.linhas = [];
+    return prepararAba(a);
+  }
+  // Visão de um código da aba como objeto simples (tipo, código, referência, valor da hora, linhas)
+  function visaoCodigo(a, codigo){
+    return { tipo: a.tipo, codigo, refIni: a.refIni, refFin: a.refFin, valorHora: a.valorHora,
+      linhas: multiCodigo(a) ? (a.listas[codigo] || []) : a.linhas };
+  }
+  function codigosDaAba(a){ return multiCodigo(a) ? TIPOS[a.tipo].codigos : [a.codigo]; }
+  // TXT único da aba: códigos na ordem da tabela TIPOS e, dentro de cada código, ordem de matrícula
+  function montarTxtAba(a, cab){
+    const linhas = [], problemas = [], porCodigo = [];
+    let soma = 0;
+    codigosDaAba(a).forEach(c => {
+      const v = visaoCodigo(a, c);
+      if(!v.linhas.length){ porCodigo.push({ codigo: c, linhas: 0, soma: 0, vazio: true }); return; }
+      const r = montarLinhasPagpdt(v, cab);
+      linhas.push(...r.linhas);
+      r.problemas.forEach(x => problemas.push(`[${c}] ${x}`));
+      porCodigo.push({ codigo: c, linhas: r.linhas.length, soma: r.soma });
+      soma += Math.round(r.soma * 100);
+    });
+    return { linhas, problemas, porCodigo, soma: soma / 100 };
   }
   function normalizarLinha(l){
     return { matricula: normMat(l.matricula), nome: l.nome || '', horas: Number(l.horas) || 0,
       base: l.base == null || l.base === '' ? null : Number(l.base), foraRelacao: !!l.foraRelacao };
   }
+  // Normaliza o estado salvo, aceitando os formatos anteriores:
+  //  · versão 1: três listas fixas por código e dados do pedido únicos;
+  //  · versão 2: abas com um código cada (inclusive Indenização de Transporte);
+  //  · versão 3: Indenização de Transporte com subabas (listas por código).
+  // Listas de Indenização de Transporte sem código reconhecido vão para a primeira subaba.
   function migrarEstado(s){
     if(!s) return null;
+    const cabDe = (c) => ({ empresa: '', pedido: '', ano: '', natureza: '', ...(c || {}) });
+    const vh = (v) => Number(v) > 0 ? Number(v) : TIPOS.IT.valorHoraPadrao;
     if(Array.isArray(s.abas)){
-      return {
-        abas: s.abas.filter(a => a && TIPOS[a.tipo]).map(a => ({
-          id: a.id || novoIdAba(), tipo: a.tipo,
-          codigo: TIPOS[a.tipo].codigos.includes(String(a.codigo)) ? String(a.codigo) : (TIPOS[a.tipo].codigos.length === 1 ? TIPOS[a.tipo].codigos[0] : ''),
-          nome: a.nome || '', cab: { empresa: '', pedido: '', ano: '', natureza: '', ...(a.cab || {}) },
-          refIni: a.refIni || '', refFin: a.refFin || '',
-          valorHora: a.tipo === 'IT' ? (Number(a.valorHora) > 0 ? Number(a.valorHora) : TIPOS.IT.valorHoraPadrao) : null,
-          linhas: (a.linhas || []).map(normalizarLinha)
-        })),
-        abaAtiva: s.abaAtiva, relacao: s.relacao || null
-      };
+      const abas = s.abas.filter(a => a && TIPOS[a.tipo]).map(a => {
+        const t = TIPOS[a.tipo];
+        const nova = { id: a.id || novoIdAba(), tipo: a.tipo, nome: a.nome || '', cab: cabDe(a.cab),
+          refIni: a.refIni || '', refFin: a.refFin || '', valorHora: a.tipo === 'IT' ? vh(a.valorHora) : null,
+          codigo: t.codigos.includes(String(a.codigo)) ? String(a.codigo) : t.codigos[0] };
+        if(t.multiCodigo){
+          nova.listas = {};
+          if(a.listas) t.codigos.forEach(c => { nova.listas[c] = (a.listas[c] || []).map(normalizarLinha); });
+          else nova.listas[nova.codigo] = (a.linhas || []).map(normalizarLinha);   // versão 2
+        }else{
+          nova.linhas = (a.linhas || []).map(normalizarLinha);
+        }
+        return prepararAba(nova);
+      });
+      return { abas, abaAtiva: s.abaAtiva, relacao: s.relacao || null };
     }
     const abas = [];
     Object.values(s.abas || {}).forEach(a => {
       if(!a || !(a.linhas || []).length) return;
-      const nova = abaVazia('IT', '');
+      const nova = abaVazia('IT');
       Object.assign(nova.cab, s.cab || {});
       nova.refIni = a.refIni || ''; nova.refFin = a.refFin || '';
-      nova.valorHora = Number(a.valorHora) > 0 ? Number(a.valorHora) : TIPOS.IT.valorHoraPadrao;
+      nova.valorHora = vh(a.valorHora);
       nova.linhas = a.linhas.map(normalizarLinha);
       abas.push(nova);
     });
@@ -556,11 +615,27 @@
   let editandoId = null;
   let modoEdicaoHistorico = false;
   const aba = () => estado.abas.find(a => a.id === estado.abaAtiva) || null;
-  function nomeAba(a){ return a.nome || `${TIPOS[a.tipo].curto} ${a.codigo || '—'}${a.refIni ? ' · ' + refBR(a.refIni) : ''}`; }
-  function totaisAba(a){
+  function nomeAba(a){
+    if(a.nome) return a.nome;
+    return `${TIPOS[a.tipo].curto}${multiCodigo(a) ? '' : ' ' + (a.codigo || '—')}${a.refIni ? ' · ' + refBR(a.refIni) : ''}`;
+  }
+  function tituloAba(a){
+    const t = TIPOS[a.tipo];
+    if(a.nome) return `${t.rotulo} — ${a.nome}`;
+    return `${t.rotulo}${multiCodigo(a) ? '' : ' — código ' + (a.codigo || '—')}${a.refIni ? ' — ' + refBR(a.refIni) : ''}`;
+  }
+  // Totais de um código (lista) da aba
+  function totaisLista(a, linhas){
     let horas = 0, valor = 0;
-    a.linhas.forEach(l => { horas += Number(l.horas) || 0; valor += calcularLinha(a, l).valor; });
-    return { qtd: a.linhas.length, horas, valor: r2(valor) };
+    linhas.forEach(l => { horas += Number(l.horas) || 0; valor += calcularLinha(a, l).valor; });
+    return { qtd: linhas.length, horas, valor: r2(valor) };
+  }
+  // Totais da aba inteira (na Indenização de Transporte, soma das três subabas)
+  function totaisAba(a){
+    const t = { qtd: 0, horas: 0, valor: 0 };
+    codigosDaAba(a).forEach(c => { const x = totaisLista(a, visaoCodigo(a, c).linhas); t.qtd += x.qtd; t.horas += x.horas; t.valor += x.valor; });
+    t.valor = r2(t.valor);
+    return t;
   }
 
   // =====================================================================
@@ -602,7 +677,10 @@
         !window.confirm(`Substituir a relação atual (${estado.relacao.servidores.length} servidores) por ${melhor.lista.length} servidores de “${arquivo.name}”?`)) return;
       estado.relacao = { arquivo: arquivo.name, importadoEm: new Date().toLocaleString('pt-BR'), servidores: melhor.lista };
       reconstruirIndice();
-      estado.abas.forEach(a => a.linhas.forEach(l => { const s = indice.get(normMat(l.matricula)); if(s){ l.nome = s.nome; l.foraRelacao = false; } else l.foraRelacao = true; }));
+      estado.abas.forEach(a => codigosDaAba(a).forEach(c => visaoCodigo(a, c).linhas.forEach(l => {
+        const s = indice.get(normMat(l.matricula));
+        if(s){ l.nome = s.nome; l.foraRelacao = false; } else l.foraRelacao = true;
+      })));
       renderizar(); agendarRascunho();
       aviso(`${melhor.lista.length} servidor(es) carregado(s)` +
         (melhor.duplicadas ? ` · ${melhor.duplicadas} duplicado(s) ignorado(s)` : '') +
@@ -630,7 +708,7 @@
       <label class="opcao-tipo${k === tipoEscolhido ? ' marcada' : ''}" data-tipo="${k}">
         <input type="radio" name="tipoAba" value="${k}"${k === tipoEscolhido ? ' checked' : ''}>
         <strong><span class="aba"><span class="tipo ${k}">${k}</span></span> ${esc(t.rotulo)}</strong>
-        <small>Código(s): ${t.codigos.join(', ')}<br>${esc(t.regra)}</small>
+        <small>${t.multiCodigo ? `Subabas: ${t.codigos.join(', ')}` : `Código: ${t.codigos.join(', ')}`}<br>${esc(t.regra)}</small>
       </label>`).join('');
     atualizarCodigosNovaAba();
     $('novoCopiar').innerHTML = '<option value="">— não copiar —</option>' +
@@ -640,14 +718,14 @@
   }
   function atualizarCodigosNovaAba(){
     const t = TIPOS[tipoEscolhido];
-    $('novoCodigo').innerHTML = (t.codigos.length > 1 ? '<option value="">— selecione —</option>' : '') +
-      t.codigos.map(c => `<option value="${c}">${c}</option>`).join('');
-    $('novoCodigo').disabled = t.codigos.length === 1;
+    $('novoCodigo').innerHTML = t.multiCodigo
+      ? `<option value="">${t.codigos.join(' · ')} (uma subaba para cada)</option>`
+      : t.codigos.map(c => `<option value="${c}">${c}</option>`).join('');
+    $('novoCodigo').disabled = true;
   }
   function criarAba(){
     const t = TIPOS[tipoEscolhido];
-    const codigo = $('novoCodigo').value;
-    if(!codigo){ aviso('Selecione o código.'); $('novoCodigo').focus(); return; }
+    const codigo = t.multiCodigo ? t.codigos[0] : t.codigos[0];
     const nova = abaVazia(tipoEscolhido, codigo);
     const origem = estado.abas.find(a => a.id === $('novoCopiar').value);
     if(origem){ Object.assign(nova.cab, origem.cab); nova.refIni = origem.refIni; nova.refFin = origem.refFin; }
@@ -655,7 +733,7 @@
     estado.abaAtiva = nova.id;
     $('modalNovaAba').classList.remove('aberto');
     renderizar(); agendarRascunho();
-    aviso(`Aba de ${t.rotulo} (código ${codigo}) criada.`);
+    aviso(t.multiCodigo ? `Aba de ${t.rotulo} criada, com as subabas ${t.codigos.join(', ')}.` : `Aba de ${t.rotulo} (código ${codigo}) criada.`);
   }
 
   // =====================================================================
@@ -740,11 +818,11 @@
   // =====================================================================
   function renderizarAbas(){
     $('barraAbas').innerHTML = estado.abas.map(a => `<button type="button" class="aba ${a.tipo}${a.id === estado.abaAtiva ? ' ativa' : ''}" data-aba="${a.id}" role="tab" title="${esc(TIPOS[a.tipo].rotulo)}">
-        <span class="tipo ${a.tipo}">${a.tipo}</span>${esc(nomeAba(a))}<span class="cont">${a.linhas.length}</span></button>`).join('') +
+        <span class="tipo ${a.tipo}">${a.tipo}</span>${esc(nomeAba(a))}<span class="cont">${totaisAba(a).qtd}</span></button>`).join('') +
       `<button type="button" class="aba nova" id="btnNovaAba">+ Nova aba</button>`;
     const totalGeral = r2(estado.abas.reduce((s, a) => s + totaisAba(a).valor, 0));
     $('totalGeral').textContent = estado.abas.length ? `${estado.abas.length} aba(s) · total geral ${moeda(totalGeral)}` : '';
-    $('btnSalvar').disabled = !estado.abas.some(a => a.linhas.length);
+    $('btnSalvar').disabled = !estado.abas.some(a => totaisAba(a).qtd);
   }
 
   function renderizarAba(){
@@ -758,7 +836,7 @@
     const outras = estado.abas.filter(x => x.id !== a.id);
     painel.innerHTML = `
       <div class="cabecalho-aba">
-        <h3><span class="aba" style="padding:0;"><span class="tipo ${a.tipo}">${a.tipo}</span></span> <span id="tituloAba">${esc(t.rotulo)} — ${esc(nomeAba(a))}</span></h3>
+        <h3><span class="aba" style="padding:0;"><span class="tipo ${a.tipo}">${a.tipo}</span></span> <span id="tituloAba">${esc(tituloAba(a))}</span></h3>
         <div class="linha-botoes">
           ${outras.length ? `<select id="copiarDe" style="font-size:0.78rem;padding:0.35rem;border:1px solid var(--line);border-radius:6px;">
             <option value="">Copiar dados do PAGPDT de…</option>${outras.map(x => `<option value="${x.id}">${esc(nomeAba(x))}</option>`).join('')}</select>` : ''}
@@ -767,9 +845,7 @@
         </div>
       </div>
       <div class="campos">
-        <div class="campo"><label>Código SIGRH</label>${t.codigos.length > 1
-          ? `<select class="mono${a.codigo ? '' : ' invalido'}" data-campo="codigo">${a.codigo ? '' : '<option value="">— selecione —</option>'}${t.codigos.map(c => `<option value="${c}"${c === a.codigo ? ' selected' : ''}>${c}</option>`).join('')}</select>`
-          : `<input class="mono" value="${esc(a.codigo)}" readonly>`}</div>
+        ${t.multiCodigo ? '' : `<div class="campo"><label>Código SIGRH</label><input class="mono" value="${esc(a.codigo)}" readonly></div>`}
         <div class="campo"><label>Nº da empresa</label><input class="mono" data-cab="empresa" maxlength="3" inputmode="numeric" placeholder="000" value="${esc(a.cab.empresa)}"></div>
         <div class="campo"><label>Nº do PAGPDT</label><input class="mono" data-cab="pedido" maxlength="6" inputmode="numeric" placeholder="000000" value="${esc(a.cab.pedido)}"></div>
         <div class="campo"><label>Ano</label><input class="mono" data-cab="ano" maxlength="4" inputmode="numeric" placeholder="AAAA" value="${esc(a.cab.ano)}"></div>
@@ -780,6 +856,7 @@
       </div>
       <p class="regra"><strong>Regra:</strong> <code>${esc(t.regra)}</code></p>
       <div class="leiaute" id="exemploLinha"></div>
+      ${t.multiCodigo ? '<div class="subabas" id="subabas" role="tablist"></div>' : ''}
 
       <div class="barra-inclusao" style="--ncampos:${t.usaBase ? 2 : 1};">
         <div class="campo">
@@ -805,9 +882,12 @@
       </div>
 
       <div class="barra-acao">
-        <button type="button" class="primaria btn-txt" data-acao="txt">Gerar bloco de notas (TXT)</button>
+        ${t.multiCodigo
+          ? `<button type="button" class="btn-txt" data-acao="txt" id="btnTxtCodigo">Gerar TXT do código ${esc(a.codigo)}</button>
+             <button type="button" class="primaria btn-txt" data-acao="txtUnico">Gerar TXT único (todos os códigos)</button>`
+          : `<button type="button" class="primaria btn-txt" data-acao="txt">Gerar bloco de notas (TXT)</button>`}
         <button type="button" data-acao="excel">Exportar Excel</button>
-        <button type="button" class="perigo" data-acao="limparLista">Limpar lista desta aba</button>
+        <button type="button" class="perigo" data-acao="limparLista" id="btnLimparLista">${t.multiCodigo ? `Limpar lista do código ${esc(a.codigo)}` : 'Limpar lista desta aba'}</button>
       </div>`;
     renderizarTabela();
     renderizarResumo();
@@ -819,10 +899,10 @@
     const ncol = 6 + (t.usaBase ? 1 : 0) + (a.tipo === 'AN' ? 1 : 0);
     const tb = $('tbody');
     if(!a.linhas.length){
-      tb.innerHTML = `<tr><td colspan="${ncol}" class="vazio">Nenhum servidor nesta aba. Informe a matrícula ou o nome acima e clique em “+ Incluir”.</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="${ncol}" class="vazio">Nenhum servidor ${t.multiCodigo ? `no código ${esc(a.codigo)}` : 'nesta aba'}. Informe a matrícula ou o nome acima e clique em “+ Incluir”.</td></tr>`;
       return;
     }
-    const tot = totaisAba(a);
+    const tot = totaisLista(a, a.linhas);
     tb.innerHTML = a.linhas.map((l, i) => {
       const c = calcularLinha(a, l);
       const h = Number(l.horas) || 0;
@@ -839,14 +919,26 @@
     }).join('') + `<tr class="total"><td colspan="${t.usaBase ? 4 : 3}">TOTAL — ${tot.qtd} servidor(es)</td><td class="num" data-tot="horas">${fmtHoras(tot.horas) || '0:00'}</td>${a.tipo === 'AN' ? '<td></td>' : ''}<td class="num" data-tot="valor">${moeda(tot.valor)}</td><td></td></tr>`;
   }
 
+  function renderizarSubabas(){
+    const a = aba(), el = $('subabas');
+    if(!a || !el || !multiCodigo(a)) return;
+    el.innerHTML = '<span class="rot-sub">Códigos</span>' + codigosDaAba(a).map(c => {
+      const x = totaisLista(a, a.listas[c]);
+      return `<button type="button" class="subaba${c === a.codigo ? ' ativa' : ''}" data-acao="subaba" data-cod="${c}" role="tab">
+        <span class="cod">${c}</span><span class="det">${x.qtd} servidor(es) · ${moeda(x.valor)}</span></button>`;
+    }).join('');
+  }
   function renderizarResumo(){
     const a = aba(); if(!a) return;
-    const t = totaisAba(a);
+    const t = totaisLista(a, a.linhas);
+    const multi = multiCodigo(a);
     $('resumoAba').innerHTML = `
-      <div class="resumo-card"><div class="rot">Servidores</div><div class="num">${t.qtd}</div></div>
-      <div class="resumo-card"><div class="rot">Horas informadas</div><div class="num">${fmtHoras(t.horas) || '0:00'}</div></div>
+      <div class="resumo-card"><div class="rot">Servidores${multi ? ` — ${esc(a.codigo)}` : ''}</div><div class="num">${t.qtd}</div></div>
+      <div class="resumo-card"><div class="rot">Horas informadas${multi ? ` — ${esc(a.codigo)}` : ''}</div><div class="num">${fmtHoras(t.horas) || '0:00'}</div></div>
       <div class="resumo-card"><div class="rot">Referência</div><div class="num" style="font-size:1.02rem;">${refBR(a.refIni)} a ${refBR(a.refFin)}</div></div>
-      <div class="resumo-card destaque"><div class="rot">Valor total — código ${esc(a.codigo || '—')}</div><div class="num">${moeda(t.valor)}</div></div>`;
+      <div class="resumo-card${multi ? '' : ' destaque'}"><div class="rot">Valor total — código ${esc(a.codigo || '—')}</div><div class="num">${moeda(t.valor)}</div></div>
+      ${multi ? `<div class="resumo-card destaque"><div class="rot">Total da aba — ${codigosDaAba(a).length} códigos</div><div class="num">${moeda(totaisAba(a).valor)}</div></div>` : ''}`;
+    renderizarSubabas();
     const tr = $('tbody').querySelector('tr.total');
     if(tr){ tr.querySelector('[data-tot="horas"]').textContent = fmtHoras(t.horas) || '0:00'; tr.querySelector('[data-tot="valor"]').textContent = moeda(t.valor); }
     const c = lerCab(a, false), ref = (v) => (v || 'AAAA-MM').replace('-', '');
@@ -854,7 +946,7 @@
     $('exemploLinha').textContent = 'Exemplo de linha: ' + c.empresa + c.pedido + c.ano + '17281830' + c.natureza + ref(a.refIni) + ref(a.refFin) + (a.codigo || '_____') +
       String(Math.round(calcularLinha(a, ex).valor * 100)).padStart(11, '0') +
       `   (matrícula 1.728.183-0, 7:30 h${TIPOS[a.tipo].usaBase ? ', base R$ 5.000,00' : ''})`;
-    $('tituloAba').textContent = `${TIPOS[a.tipo].rotulo} — ${nomeAba(a)}`;
+    $('tituloAba').textContent = tituloAba(a);
   }
 
   function renderizar(){
@@ -892,30 +984,49 @@
     document.body.appendChild(el); el.click(); el.remove();
     setTimeout(() => URL.revokeObjectURL(el.href), 4000);
   }
-  function gerarTxt(){
+  // unico = true: Indenização de Transporte, todos os códigos num só arquivo
+  // (ordem: 20269, 20281, 20775; dentro de cada código, ordem de matrícula)
+  function gerarTxt(unico){
     const a = aba(); if(!a) return;
+    unico = !!unico && multiCodigo(a);
+    const codigos = unico ? codigosDaAba(a) : [a.codigo];
     const cab = lerCab(a, true);
     const erros = [...cab.erros];
     const refOk = (r) => /^\d{4}-(0[1-9]|1[0-2])$/.test(r || '');
     const marcar = (sel, inv) => { const el = $('painelAba').querySelector(sel); if(el) el.classList.toggle('invalido', inv); };
     marcar('[data-campo="refIni"]', !refOk(a.refIni));
     marcar('[data-campo="refFin"]', !refOk(a.refFin));
-    if(!a.codigo) erros.push('Código SIGRH');
     if(!refOk(a.refIni)) erros.push('Referência inicial');
     if(!refOk(a.refFin)) erros.push('Referência final');
     if(refOk(a.refIni) && refOk(a.refFin) && a.refFin < a.refIni) erros.push('Referência final anterior à inicial');
     if(a.tipo === 'IT' && !(a.valorHora > 0)) erros.push('Valor da hora');
-    if(!a.linhas.length) erros.push('Nenhum servidor na aba');
+    const comLinhas = codigos.filter(c => visaoCodigo(a, c).linhas.length);
+    if(!comLinhas.length) erros.push(unico ? 'Nenhum servidor em nenhum dos códigos' : `Nenhum servidor no código ${a.codigo}`);
     if(erros.length){ aviso('Corrija antes de gerar o TXT: ' + erros.join(' · '), 7000); return; }
-    // Mesmo código, pedido e referência em outra aba = provável lançamento em dobro
-    const chave = (x) => { const c = lerCab(x, false); return [x.codigo, c.empresa, c.pedido, c.ano, x.refIni, x.refFin].join('|'); };
-    const iguais = estado.abas.filter(x => x.id !== a.id && chave(x) === chave(a));
-    if(iguais.length && !window.confirm(`Atenção: ${iguais.map(nomeAba).join(', ')} tem o mesmo código, pedido e referência desta aba — possível lançamento em dobro.\n\nGerar mesmo assim?`)) return;
+    // Mesmo código com servidores, mesmo pedido e mesma referência em outra aba = provável lançamento em dobro
+    const pedido = (x) => { const c = lerCab(x, false); return [c.empresa, c.pedido, c.ano, x.refIni, x.refFin].join('|'); };
+    const conflitos = [];
+    estado.abas.forEach(x => {
+      if(x.id === a.id || pedido(x) !== pedido(a)) return;
+      const iguais = comLinhas.filter(c => codigosDaAba(x).includes(c) && visaoCodigo(x, c).linhas.length);
+      if(iguais.length) conflitos.push(`${nomeAba(x)} (código ${iguais.join(', ')})`);
+    });
+    if(conflitos.length && !window.confirm(`Atenção: ${conflitos.join('; ')} tem o mesmo código, pedido e referência — possível lançamento em dobro.\n\nGerar mesmo assim?`)) return;
     try{
-      const arq = montarLinhasPagpdt(a, cab);
-      if(!arq.linhas.length){ window.alert(`Nenhuma linha válida nesta aba.\n\n- ` + arq.problemas.join('\n- ')); return; }
-      if(arq.problemas.length && !window.confirm(`${arq.problemas.length} servidor(es) ficarão FORA do arquivo:\n\n- ${arq.problemas.slice(0, 20).join('\n- ')}${arq.problemas.length > 20 ? `\n… e mais ${arq.problemas.length - 20}` : ''}\n\nGerar mesmo assim?`)) return;
-      const nome = `PAGPDT_${cab.empresa}_${cab.pedido}_${cab.ano}_${a.codigo}_${a.refIni.replace('-', '')}.txt`;
+      const arq = unico ? montarTxtAba(a, cab) : montarLinhasPagpdt(visaoCodigo(a, a.codigo), cab);
+      if(!arq.linhas.length){ window.alert(`Nenhuma linha válida para gerar o arquivo.\n\n- ` + arq.problemas.join('\n- ')); return; }
+      const resumoCod = unico
+        ? arq.porCodigo.map(x => `   ${x.codigo}: ${x.vazio ? 'sem servidores' : `${x.linhas} linha(s) · ${moeda(x.soma)}`}`).join('\n')
+        : '';
+      const avisoFora = arq.problemas.length
+        ? `\n\n${arq.problemas.length} servidor(es) ficarão FORA do arquivo:\n- ${arq.problemas.slice(0, 20).join('\n- ')}${arq.problemas.length > 20 ? `\n… e mais ${arq.problemas.length - 20}` : ''}`
+        : '';
+      if(unico || avisoFora){
+        const msg = (unico ? `TXT único — ${arq.linhas.length} linha(s) · total ${moeda(arq.soma)}\n\n${resumoCod}` : `Código ${a.codigo} — ${arq.linhas.length} linha(s) · total ${moeda(arq.soma)}`) + avisoFora + '\n\nGerar o arquivo?';
+        if(!window.confirm(msg)) return;
+      }
+      const sufixo = unico ? `IT-${arq.porCodigo.filter(x => x.linhas).map(x => x.codigo).join('-')}` : a.codigo;
+      const nome = `PAGPDT_${cab.empresa}_${cab.pedido}_${cab.ano}_${sufixo}_${a.refIni.replace('-', '')}.txt`;
       baixarTexto(arq.linhas.join('\r\n') + '\r\n', nome);
       aviso(`${nome}: ${arq.linhas.length} linha(s) · total ${moeda(arq.soma)}`, 7000);
     }catch(err){
@@ -927,10 +1038,8 @@
   // =====================================================================
   // Excel da aba (com fórmulas, para conferência)
   // =====================================================================
-  function exportarExcel(){
-    const a = aba(); if(!a) return;
-    if(typeof XLSX === 'undefined') return aviso('Biblioteca de planilhas não carregou.');
-    if(!a.linhas.length) return aviso('Lista vazia.');
+  // Planilha de um código (v = visaoCodigo), com fórmulas para conferência
+  function planilhaCodigo(a, v){
     const t = TIPOS[a.tipo], c = lerCab(a, false);
     const cabTab = a.tipo === 'IT'
       ? ['Nº', 'MATRÍCULA', 'NOME', 'HORAS (h:mm)', 'HORAS (decimal)', 'VALOR DA HORA (R$)', 'VALOR (R$)']
@@ -938,21 +1047,22 @@
         ? ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'HORAS REAIS', 'VALOR (R$)']
         : ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'VALOR (R$)'];
     const aoa = [
-      [`LANÇAMENTO PAGPDT — ${t.rotulo.toUpperCase()} — CÓDIGO ${a.codigo || '—'}`],
+      [`LANÇAMENTO PAGPDT — ${t.rotulo.toUpperCase()} — CÓDIGO ${v.codigo || '—'}`],
       [`Empresa ${c.empresa} · PAGPDT ${c.pedido}/${c.ano} · Natureza ${c.natureza} · Referência ${refBR(a.refIni)} a ${refBR(a.refFin)}`],
       [`Regra: ${t.regra}${a.tipo === 'IT' ? ` (valor da hora ${moeda(a.valorHora)})` : ''}`],
       [],
       cabTab
     ];
     const ini = aoa.length + 1;
-    a.linhas.forEach((l, i) => {
-      const r = aoa.length + 1, h = Number(l.horas) || 0, calc = calcularLinha(a, l);
+    const ordenadas = [...v.linhas].sort((x, y) => (mat8(x.matricula) || '').localeCompare(mat8(y.matricula) || ''));
+    ordenadas.forEach((l, i) => {
+      const r = aoa.length + 1, h = Number(l.horas) || 0, calc = calcularLinha(v, l);
       if(a.tipo === 'IT') aoa.push([i + 1, matFmt(l.matricula), l.nome || '', fmtHoras(h), h, a.valorHora, { f: `ROUND(E${r}*F${r},2)`, v: calc.valor }]);
       else if(a.tipo === 'AN') aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h,
         { f: `ROUND(60*F${r}/52.5,2)`, v: calc.horasReais }, { f: `ROUND(D${r}/200*G${r}*0.25,2)`, v: calc.valor }]);
       else aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h, { f: `ROUND(D${r}/200*F${r}*1.5,2)`, v: calc.valor }]);
     });
-    const fim = aoa.length, tot = totaisAba(a);
+    const fim = aoa.length, tot = totaisLista(v, v.linhas);
     const colH = a.tipo === 'IT' ? 'E' : 'F', colV = a.tipo === 'AN' ? 'H' : 'G';
     const linhaTot = new Array(cabTab.length).fill('');
     linhaTot[2] = 'TOTAL';
@@ -970,26 +1080,59 @@
         else if(/decimal|REAIS/.test(h)) cel.z = '#,##0.00##';
       });
     }
+    return { ws, tot, fim };
+  }
+  // Indenização de Transporte: uma planilha por código com servidores + planilha "Resumo"
+  function exportarExcel(){
+    const a = aba(); if(!a) return;
+    if(typeof XLSX === 'undefined') return aviso('Biblioteca de planilhas não carregou.');
+    const t = TIPOS[a.tipo];
+    const codigos = codigosDaAba(a).filter(c => visaoCodigo(a, c).linhas.length);
+    if(!codigos.length) return aviso('Lista vazia.');
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, `${a.tipo} ${a.codigo || ''}`.trim());
-    XLSX.writeFile(wb, `PAGPDT_${t.curto.replace(/\W+/g, '_')}_${a.codigo || 'sem-codigo'}_${(a.refIni || '').replace('-', '')}.xlsx`);
+    const resumo = [];
+    codigos.forEach(cod => {
+      const v = visaoCodigo(a, cod);
+      const { ws, tot, fim } = planilhaCodigo(a, v);
+      const nomePlan = `${a.tipo} ${cod}`;
+      XLSX.utils.book_append_sheet(wb, ws, nomePlan);
+      resumo.push({ cod, nomePlan, tot, celTotal: `${a.tipo === 'AN' ? 'H' : 'G'}${fim + 1}` });
+    });
+    if(multiCodigo(a)){
+      const c = lerCab(a, false);
+      const aoa = [[`LANÇAMENTO PAGPDT — ${t.rotulo.toUpperCase()} — RESUMO`],
+        [`Empresa ${c.empresa} · PAGPDT ${c.pedido}/${c.ano} · Natureza ${c.natureza} · Referência ${refBR(a.refIni)} a ${refBR(a.refFin)}`], [],
+        ['CÓDIGO', 'SERVIDORES', 'VALOR (R$)']];
+      resumo.forEach(x => aoa.push([x.cod, x.tot.qtd, { f: `'${x.nomePlan}'!${x.celTotal}`, v: x.tot.valor }]));
+      const ult = aoa.length;
+      aoa.push(['TOTAL', { f: `SUM(B5:B${ult})`, v: resumo.reduce((s, x) => s + x.tot.qtd, 0) }, { f: `SUM(C5:C${ult})`, v: totaisAba(a).valor }]);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 18 }];
+      for(let r = 5; r <= ult + 1; r++){ const cel = ws['C' + r]; if(cel) cel.z = '"R$" #,##0.00'; }
+      XLSX.utils.book_append_sheet(wb, ws, 'Resumo');
+      wb.SheetNames.unshift(wb.SheetNames.pop());   // "Resumo" como primeira planilha
+    }
+    const sufixo = multiCodigo(a) ? codigos.join('-') : (a.codigo || 'sem-codigo');
+    XLSX.writeFile(wb, `PAGPDT_${t.curto.replace(/\W+/g, '_')}_${sufixo}_${(a.refIni || '').replace('-', '')}.xlsx`);
   }
 
   // =====================================================================
   // Persistência — rascunho (Firestore + IndexedDB) e histórico
   // =====================================================================
   function serializar(incluirRelacao, comValores){
+    const linhasSer = (a, linhas) => linhas.map(l => {
+      const o = { matricula: l.matricula, nome: l.nome, horas: Number(l.horas) || 0, base: l.base == null ? null : Number(l.base), foraRelacao: !!l.foraRelacao };
+      if(comValores){ const c = calcularLinha(a, l); o.valor = c.valor; if(c.horasReais != null) o.horasReais = c.horasReais; }
+      return o;
+    });
     const base = {
-      versao: 2, salvoEm: Date.now(), abaAtiva: estado.abaAtiva,
-      abas: estado.abas.map(a => ({
-        id: a.id, tipo: a.tipo, codigo: a.codigo, nome: a.nome, cab: { ...a.cab }, refIni: a.refIni, refFin: a.refFin,
-        valorHora: a.valorHora,
-        linhas: a.linhas.map(l => {
-          const o = { matricula: l.matricula, nome: l.nome, horas: Number(l.horas) || 0, base: l.base == null ? null : Number(l.base), foraRelacao: !!l.foraRelacao };
-          if(comValores){ const c = calcularLinha(a, l); o.valor = c.valor; if(c.horasReais != null) o.horasReais = c.horasReais; }
-          return o;
-        })
-      }))
+      versao: 3, salvoEm: Date.now(), abaAtiva: estado.abaAtiva,
+      abas: estado.abas.map(a => {
+        const o = { id: a.id, tipo: a.tipo, codigo: a.codigo, nome: a.nome, cab: { ...a.cab }, refIni: a.refIni, refFin: a.refFin, valorHora: a.valorHora };
+        if(multiCodigo(a)){ o.listas = {}; codigosDaAba(a).forEach(c => { o.listas[c] = linhasSer(a, a.listas[c]); }); }
+        else o.linhas = linhasSer(a, a.linhas);
+        return o;
+      })
     };
     if(incluirRelacao) base.relacao = JSON.parse(JSON.stringify(estado.relacao));
     return JSON.parse(JSON.stringify(base));
@@ -1082,20 +1225,24 @@
   }
 
   async function salvarHistorico(){
-    const usadas = estado.abas.filter(a => a.linhas.length);
+    const usadas = estado.abas.filter(a => totaisAba(a).qtd);
     if(!usadas.length){ aviso('Nenhuma aba com servidores.'); return; }
-    const pendentes = usadas.filter(a => lerCab(a, false).erros.length || !a.codigo || !a.refIni);
-    if(pendentes.length && !window.confirm(`${pendentes.length} aba(s) com código, dados do PAGPDT ou referência incompletos:\n- ${pendentes.map(nomeAba).join('\n- ')}\n\nSalvar mesmo assim?`)) return;
-    const resumo = usadas.map(a => ({ tipo: a.tipo, rotulo: TIPOS[a.tipo].rotulo, codigo: a.codigo, nome: nomeAba(a), pedido: a.cab.pedido, refIni: a.refIni, refFin: a.refFin, ...totaisAba(a) }));
+    const pendentes = usadas.filter(a => lerCab(a, false).erros.length || !a.refIni);
+    if(pendentes.length && !window.confirm(`${pendentes.length} aba(s) com dados do PAGPDT ou referência incompletos:\n- ${pendentes.map(nomeAba).join('\n- ')}\n\nSalvar mesmo assim?`)) return;
+    const resumo = usadas.map(a => {
+      const cods = codigosDaAba(a).filter(c => visaoCodigo(a, c).linhas.length);
+      return { tipo: a.tipo, rotulo: TIPOS[a.tipo].rotulo, codigo: cods.join(', '), nome: nomeAba(a), pedido: a.cab.pedido, refIni: a.refIni, refFin: a.refFin,
+        porCodigo: cods.map(c => ({ codigo: c, ...totaisLista(a, visaoCodigo(a, c).linhas) })), ...totaisAba(a) };
+    });
     const totalGeral = r2(resumo.reduce((s, x) => s + x.valor, 0));
     const refs = [...new Set(usadas.map(a => a.refIni).filter(Boolean))].sort();
     const dados = {
       ...serializar(false, true),
-      titulo: `PAGPDT — ${resumo.map(x => `${x.tipo} ${x.codigo || '—'}`).join(' · ')}`,
+      titulo: `PAGPDT — ${resumo.map(x => `${x.tipo} ${x.porCodigo.map(p => p.codigo).join('/') || '—'}`).join(' · ')}`,
       competenciaLabel: refs.length ? refs.map(refBR).join(', ') : '',
       resumoAbas: resumo,
       totalLinhas: resumo.reduce((s, x) => s + x.qtd, 0),
-      totalServidores: new Set(usadas.flatMap(a => a.linhas.map(l => l.matricula))).size,
+      totalServidores: new Set(usadas.flatMap(a => codigosDaAba(a).flatMap(c => visaoCodigo(a, c).linhas.map(l => l.matricula)))).size,
       totalAtualizado: totalGeral,
       totalFinal: moeda(totalGeral)
     };
@@ -1195,8 +1342,7 @@
     }
     const campo = el.dataset.campo;
     if(!campo) return;
-    if(campo === 'codigo'){ a.codigo = el.value; renderizar(); }
-    else if(campo === 'refIni'){ a.refIni = el.value; if(a.refIni && (!a.refFin || a.refFin < a.refIni)) a.refFin = a.refIni; renderizar(); }
+    if(campo === 'refIni'){ a.refIni = el.value; if(a.refIni && (!a.refFin || a.refFin < a.refIni)) a.refFin = a.refIni; renderizar(); }
     else if(campo === 'refFin'){ a.refFin = el.value; el.classList.remove('invalido'); renderizarResumo(); renderizarAbas(); }
     else if(campo === 'valorHora'){
       const v = parseNumero(el.value);
@@ -1272,11 +1418,18 @@
     const a = aba(); if(!a) return;
     switch(b.dataset.acao){
       case 'incluir': incluirDaBarra(); break;
-      case 'txt': gerarTxt(); break;
+      case 'txt': gerarTxt(false); break;
+      case 'txtUnico': gerarTxt(true); break;
+      case 'subaba':
+        if(b.dataset.cod === a.codigo) return;
+        a.codigo = b.dataset.cod;
+        renderizar(); agendarRascunho();
+        setTimeout(() => { const i = $('buscaServidor'); if(i) i.focus(); }, 0);
+        break;
       case 'excel': exportarExcel(); break;
       case 'colar': {
         const comBase = TIPOS[a.tipo].usaBase;
-        $('tituloColar').textContent = `Colar lista — ${nomeAba(a)}`;
+        $('tituloColar').textContent = `Colar lista — ${nomeAba(a)}${multiCodigo(a) ? ` · código ${a.codigo}` : ''}`;
         $('instrucaoColar').innerHTML = comBase
           ? `Uma linha por servidor: <strong>matrícula ou nome</strong>, <strong>base de cálculo</strong> e <strong>horas</strong>, separados por tabulação (colado do Excel) ou ponto e vírgula.<br><span style="color:var(--ink-soft);">Ex.: <code>1728183-0; 5.000,00; 7:30</code></span>`
           : `Uma linha por servidor: <strong>matrícula ou nome</strong> e <strong>horas</strong>, separados por tabulação (colado do Excel), ponto e vírgula ou espaço.<br><span style="color:var(--ink-soft);">Ex.: <code>1728183-0; 12:00</code></span>`;
@@ -1286,7 +1439,7 @@
         break;
       }
       case 'limparLista':
-        if(!a.linhas.length || !window.confirm(`Remover todos os servidores de “${nomeAba(a)}”?`)) return;
+        if(!a.linhas.length || !window.confirm(`Remover todos os servidores de “${nomeAba(a)}”${multiCodigo(a) ? ` no código ${a.codigo}` : ''}?`)) return;
         a.linhas = []; renderizar(); agendarRascunho(); break;
       case 'excluirLinha': {
         const mat = b.closest('tr').dataset.mat;
@@ -1300,7 +1453,8 @@
         renderizar(); agendarRascunho(); break;
       }
       case 'excluirAba':
-        if(!window.confirm(`Excluir a aba “${nomeAba(a)}”${a.linhas.length ? ` e seus ${a.linhas.length} servidor(es)` : ''}?`)) return;
+        { const q = totaisAba(a).qtd;
+          if(!window.confirm(`Excluir a aba “${nomeAba(a)}”${q ? ` e seus ${q} lançamento(s)${multiCodigo(a) ? ' (todos os códigos)' : ''}` : ''}?`)) return; }
         estado.abas = estado.abas.filter(x => x.id !== a.id);
         estado.abaAtiva = estado.abas.length ? estado.abas[estado.abas.length - 1].id : null;
         renderizar(); agendarRascunho(); break;
@@ -1345,7 +1499,7 @@
   })();
 
   // Exposto apenas para testes automatizados
-  window.__pagpdt = { TIPOS, calcularLinha, montarLinhasPagpdt, parseHoras, fmtHoras, migrarEstado, estado };
+  window.__pagpdt = { TIPOS, calcularLinha, montarLinhasPagpdt, montarTxtAba, parseHoras, fmtHoras, migrarEstado, estado };
 </script>
 </body>
 </html>

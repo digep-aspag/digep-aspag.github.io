@@ -648,9 +648,13 @@
         return Math.abs(min - inteiro) < 1e-6 ? `${Math.floor(inteiro / 60)}:${String(inteiro % 60).padStart(2, '0')}` : h.toLocaleString('pt-BR');
       };
       const ROTULO = { IT: 'Indeniz. Transporte', AN: 'Adic. Noturno', HE: 'Horas Extras' };
-      const abas = Array.isArray(d.abas)
+      // Indenização de Transporte com subabas (versão 3): cada código vira uma "visão" com sua lista
+      const abas = (Array.isArray(d.abas)
         ? d.abas
-        : Object.keys(d.abas || {}).map((c) => ({ tipo: 'IT', codigo: c, cab: d.cab || {}, ...d.abas[c] }));
+        : Object.keys(d.abas || {}).map((c) => ({ tipo: 'IT', codigo: c, cab: d.cab || {}, ...d.abas[c] })))
+        .flatMap((a) => a.listas
+          ? Object.keys(a.listas).map((c) => ({ ...a, codigo: c, linhas: a.listas[c] || [] }))
+          : [a]);
       const usadas = abas.filter((a) => (a.linhas || []).length);
       const linhas = [];
       usadas.forEach((a) => {
