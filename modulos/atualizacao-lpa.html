@@ -235,6 +235,7 @@
           <div class="campo-data-final">
             <label for="dataFinalGlobal">Data final de referência (mês-base da atualização)</label>
             <input type="month" id="dataFinalGlobal">
+            <div id="infoFolha" style="margin-top:0.35rem; font-size:0.72rem; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;"></div>
             <div id="infoUltimoMesInpc" style="margin-top:0.35rem; font-size:0.72rem; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;">Consultando último mês do INPC publicado…</div>
           </div>
           <div class="acoes">
@@ -533,6 +534,13 @@
     return promessa;
   }
 
+  function atualizarInfoFolha(){
+    const el = document.getElementById('infoFolha');
+    if(!el) return;
+    const v = dataFinalGlobalInput.value;
+    el.textContent = v ? `Folha de pagamento correspondente: ${formatarPeriodo(somarMeses(v, 1))} (data final + 1 mês).` : '';
+  }
+
   async function atualizarInfoUltimoMesInpc(){
     const el = document.getElementById('infoUltimoMesInpc');
     if(!el) return;
@@ -562,7 +570,7 @@
     }
     if(registro.status === 'encerrado'){
       cellAtualizado.textContent = 'Parcela encerrada';
-      cellAtualizado.setAttribute('data-tooltip', `Mês fim das parcelas: ${formatarPeriodo(registro.mesFim)}`);
+      cellAtualizado.setAttribute('data-tooltip', `Última parcela: ${formatarPeriodo(registro.mesFim)} — folha de ${formatarPeriodo(somarMeses(dataFinalGlobalInput.value, 1))} já sem parcela`);
       cellAtualizado.classList.add('encerrado');
       cellDiferenca.textContent = '—';
       return;
@@ -592,8 +600,11 @@
     else if(!(registro.qtdParcelas > 0)){ registro.erro = 'Informe a quantidade de parcelas desta linha.'; }
     else if(registro.valorOriginal == null){ registro.erro = 'Informe o valor original da parcela.'; }
     else if(registro.dataAposentadoria > dataFinalGlobal){ registro.erro = 'A data da aposentadoria é posterior à data final de referência.'; }
-    else if(registro.mesFim && dataFinalGlobal > registro.mesFim){
-      // Não é erro: este servidor simplesmente já não recebe mais a parcela neste mês-base.
+    else if(registro.mesFim && somarMeses(dataFinalGlobal, 1) > registro.mesFim){
+      // A Data final de referência é o mês ANTERIOR ao da folha (o BCB só libera o índice
+      // do mês anterior). A folha em que a parcela será lançada é, portanto, data final + 1.
+      // Se o mês da folha for posterior ao mês fim, o servidor já não recebe mais a parcela.
+      // Não é erro: apenas marca a linha como encerrada.
       registro.status = 'encerrado';
       registro.valorAtualizado = null;
       registro.diferenca = null;
@@ -880,7 +891,7 @@
       const registro = await buscarAcerto(id);
       if(!registro || !registro.dados) throw new Error('Registro não encontrado.');
       const d = registro.dados;
-      dataFinalGlobalInput.value = d.competencia || '';
+      dataFinalGlobalInput.value = d.competencia || ''; atualizarInfoFolha();
       tbody.innerHTML = '';
       rows.clear();
       (d.servidores || []).forEach(s => criarLinha(s));
@@ -906,7 +917,7 @@
   document.getElementById('btnImprimir').addEventListener('click', prepararImpressao);
   document.getElementById('btnSalvarMes').addEventListener('click', salvarMes);
   document.getElementById('btnLimpar').addEventListener('click', limparTudo);
-  dataFinalGlobalInput.addEventListener('change', agendarSalvarRascunho);
+  dataFinalGlobalInput.addEventListener('change', () => { atualizarInfoFolha(); agendarSalvarRascunho(); });
 
   if(location.protocol === 'file:'){ document.getElementById('avisoArquivo').hidden = false; }
 
@@ -935,7 +946,7 @@
     try{
       const estado = await obterEstadoModulo(CHAVE_RASCUNHO);
       if(estado && Array.isArray(estado.servidores) && estado.servidores.length > 0){
-        dataFinalGlobalInput.value = estado.dataFinalGlobal || '';
+        dataFinalGlobalInput.value = estado.dataFinalGlobal || ''; atualizarInfoFolha();
         estado.servidores.forEach(s => criarLinha(s));
         indicadorRascunho.textContent = 'Rascunho carregado — os dados ficam salvos automaticamente enquanto você digita.';
         return;

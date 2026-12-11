@@ -202,10 +202,10 @@
       <!-- 2 -->
       <section id="data-final">
         <h2 class="sec-title"><span class="num">2</span>Data final de referência</h2>
-        <p>Fica no topo da página. É o <strong>mês-base</strong> da atualização — normalmente o mês corrente do acerto — e vale para <strong>todas as linhas</strong> da tabela ao mesmo tempo. Logo abaixo do campo aparece um aviso informativo:</p>
+        <p>Fica no topo da página. É o <strong>mês-base</strong> da atualização e vale para <strong>todas as linhas</strong> da tabela ao mesmo tempo. Como o Banco Central só libera o índice do <strong>mês anterior</strong>, a data final é sempre o mês anterior ao da folha em que o valor será lançado. Exemplo: para lançar na folha de <strong>12/2026</strong>, informe <strong>11/2026</strong>. Logo abaixo do campo, o sistema mostra a folha correspondente e o último mês do INPC publicado:</p>
         <div class="card-mock">
           <div class="rot">Exemplo do aviso</div>
-          "Último mês do INPC publicado pelo BCB: julho/2026."
+          "Folha de pagamento correspondente: 12/2026 (data final + 1 mês)." · "Último mês do INPC publicado pelo BCB: novembro/2026."
         </div>
         <p>Essa informação é consultada automaticamente ao abrir a página e serve para você já saber, antes de calcular qualquer linha, até qual mês o Banco Central já publicou o índice. Veja a seção <a href="#indice-nao-publicado">Quando o BCB ainda não publicou o índice</a> para entender o que acontece se a data escolhida for além disso.</p>
       </section>
@@ -243,7 +243,15 @@
             <tr><td>02/2024</td><td>24</td><td>03/2024</td><td>02/2026</td></tr>
           </tbody>
         </table>
-        <p>Quando a <a href="#data-final">Data final de referência</a> escolhida for <strong>posterior</strong> ao mês fim, a linha não é tratada como erro: ela mostra <strong>"Parcela encerrada"</strong> em itálico e é excluída dos totais, da impressão calculada e da validação de "Salvar mês". No próprio mês fim a linha ainda é calculada normalmente.</p>
+        <p>O <strong>mês fim</strong> é o mês da <strong>última parcela paga em folha</strong>. A linha é marcada como <strong>"Parcela encerrada"</strong> quando o <strong>mês da folha</strong> (Data final de referência + 1 mês) é <strong>posterior</strong> ao mês fim. Nesse caso ela não é tratada como erro: aparece em itálico e é excluída dos totais, da impressão calculada e da validação de "Salvar mês".</p>
+        <table class="tbl">
+          <caption>Exemplo — servidor com mês fim 11/2026</caption>
+          <thead><tr><th>Folha de pagamento</th><th>Data final de referência</th><th>Situação da linha</th></tr></thead>
+          <tbody>
+            <tr><td>11/2026</td><td>10/2026</td><td>Calculada (última parcela)</td></tr>
+            <tr><td>12/2026</td><td>11/2026</td><td>Parcela encerrada</td></tr>
+          </tbody>
+        </table>
         <div class="box box-atencao">
           <strong>A quantidade de parcelas é obrigatória</strong>
           Sem ela, a linha mostra "Erro" ao atualizar. O mês fim não pode ser editado diretamente: para ajustar uma exceção, altere a quantidade de parcelas.
