@@ -177,7 +177,7 @@
           <li><a href="#visao-geral">Visão geral do módulo</a></li>
           <li><a href="#data-final">Data final de referência</a></li>
           <li><a href="#linha-servidor">Preenchendo uma linha de servidor</a></li>
-          <li><a href="#mes-fim">Mês fim das parcelas</a></li>
+          <li><a href="#mes-fim">Quantidade de parcelas e mês fim</a></li>
           <li><a href="#metodologia">Como o valor atualizado é calculado</a></li>
           <li><a href="#atualizar">Atualizando os valores</a></li>
           <li><a href="#indice-nao-publicado">Quando o BCB ainda não publicou o índice</a></li>
@@ -221,7 +221,8 @@
             <tr><td><span class="campo">Nome</span></td><td>Nome do servidor.</td></tr>
             <tr><td><span class="campo">Índice</span></td><td>Índice de correção a aplicar nesta linha. Começa em <strong>INPC</strong> por padrão, mas pode ser trocado para IPCA ou IGP-M por linha, se necessário.</td></tr>
             <tr><td><span class="campo">Data da aposentadoria</span></td><td>Mês/ano usado como <strong>início</strong> do período de correção (proxy da data de início do direito à parcela).</td></tr>
-            <tr><td><span class="campo">Mês fim das parcelas</span></td><td>Opcional. Veja a seção <a href="#mes-fim">Mês fim das parcelas</a>.</td></tr>
+            <tr><td><span class="campo">Qtd. de parcelas</span></td><td>Obrigatório. Quantidade de parcelas a que o servidor tem direito. Veja a seção <a href="#mes-fim">Quantidade de parcelas e mês fim</a>.</td></tr>
+            <tr><td><span class="campo">Mês fim das parcelas</span></td><td>Somente leitura. Calculado automaticamente a partir da data da aposentadoria e da quantidade de parcelas.</td></tr>
             <tr><td><span class="campo">Valor da parcela (código 10034)</span></td><td>Valor original da parcela mensal, antes da correção.</td></tr>
           </tbody>
         </table>
@@ -230,11 +231,26 @@
 
       <!-- 4 -->
       <section id="mes-fim">
-        <h2 class="sec-title"><span class="num">4</span>Mês fim das parcelas</h2>
-        <p>Preencha este campo apenas quando o servidor tiver um <strong>mês-limite</strong> a partir do qual deixa de receber a parcela de LPA. Quando a <a href="#data-final">Data final de referência</a> escolhida for posterior a esse mês, a linha não é tratada como erro — ela mostra <strong>"Parcela encerrada"</strong> em itálico, e é automaticamente excluída dos totais, da impressão calculada e da validação de "Salvar mês".</p>
-        <div class="box box-dica">
-          <strong>Deixe em branco quando não houver limite</strong>
-          Se o servidor continua recebendo a parcela normalmente, não preencha este campo — assim ele nunca cai no estado "Parcela encerrada".
+        <h2 class="sec-title"><span class="num">4</span>Quantidade de parcelas e mês fim</h2>
+        <p>Informe em <strong>Qtd. de parcelas</strong> quantas parcelas o servidor recebe. O campo <strong>Mês fim das parcelas</strong> é preenchido sozinho, considerando que a <strong>1ª parcela é paga no mês seguinte ao da aposentadoria</strong>. Portanto:</p>
+        <p><strong>Mês fim = mês da aposentadoria + quantidade de parcelas</strong></p>
+        <table class="tbl">
+          <caption>Exemplos</caption>
+          <thead><tr><th>Aposentadoria</th><th>Parcelas</th><th>1ª parcela</th><th>Última parcela (mês fim)</th></tr></thead>
+          <tbody>
+            <tr><td>10/2023</td><td>36</td><td>11/2023</td><td>10/2026</td></tr>
+            <tr><td>02/2024</td><td>36</td><td>03/2024</td><td>02/2027</td></tr>
+            <tr><td>02/2024</td><td>24</td><td>03/2024</td><td>02/2026</td></tr>
+          </tbody>
+        </table>
+        <p>Quando a <a href="#data-final">Data final de referência</a> escolhida for <strong>posterior</strong> ao mês fim, a linha não é tratada como erro: ela mostra <strong>"Parcela encerrada"</strong> em itálico e é excluída dos totais, da impressão calculada e da validação de "Salvar mês". No próprio mês fim a linha ainda é calculada normalmente.</p>
+        <div class="box box-atencao">
+          <strong>A quantidade de parcelas é obrigatória</strong>
+          Sem ela, a linha mostra "Erro" ao atualizar. O mês fim não pode ser editado diretamente: para ajustar uma exceção, altere a quantidade de parcelas.
+        </div>
+        <div class="box box-info">
+          <strong>A correção monetária não muda</strong>
+          O período de correção continua começando no mês da aposentadoria (inclusive) e indo até a Data final de referência (inclusive). A quantidade de parcelas só define até quando o servidor recebe.
         </div>
       </section>
 

@@ -94,7 +94,7 @@
 
   .tabela-wrapper{ background:#fff; border:1px solid var(--line); border-radius:8px; overflow:auto; }
   table{ border-collapse:collapse; width:100%; }
-  #lpaTable{ min-width:1300px; }
+  #lpaTable{ min-width:1400px; }
   thead th{
     position:sticky; top:0; background:var(--paper-dark); border-bottom:1px solid var(--line);
     text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em;
@@ -114,7 +114,9 @@
   .cell-matricula{ font-family:'IBM Plex Mono', monospace; min-width:110px; }
   .cell-nome{ min-width:210px; }
   .cell-valor{ font-family:'IBM Plex Mono', monospace; min-width:110px; }
-  input.cell-data, input.cell-mesfim{ font-family:'IBM Plex Mono', monospace; min-width:150px; }
+  input.cell-data{ font-family:'IBM Plex Mono', monospace; min-width:150px; }
+  input.cell-qtd{ font-family:'IBM Plex Mono', monospace; min-width:70px; max-width:90px; }
+  td.cell-mesfim{ color:var(--ink-soft); }
   select.cell-indice{ min-width:88px; cursor:pointer; }
 
   .cell-resultado{ font-family:'IBM Plex Mono', monospace; font-size:0.85rem; white-space:nowrap; padding:0.4rem 0.5rem; position:relative; }
@@ -199,9 +201,6 @@
       <a href="correcao-folha-v09.html"><span class="selo" style="background:#C1560C;">CF</span> Correção de folha (v09)</a>
       <a href="inss.html"><span class="selo" style="background:#B45309;">INSS</span> Memória de Cálculo — INSS</a>
       <a href="atualizacao-lpa.html" class="ativo"><span class="selo" style="background:#0F766E;">LPA</span> Atualização LPA</a>
-      <a href="atualizacao-sindec.html"><span class="selo" style="background:#4338CA;">DEA</span> Atualização (SINDEC) - Passivo a Servidores</a>
-      <a href="atualizacao-sindec-debito.html"><span class="selo" style="background:#BE185D;">DEB</span> Atualização SINDEC - Débito em Apuração</a>
-      <a href="lancamento-pagpdt.html"><span class="selo" style="background:#0E7490;">PDT</span> Lançamento PAGPDT</a>
       <div class="divisor"></div>
       <a href="historico.html"><span class="selo" style="background:#E8A33D;color:var(--sidebar);">⏱</span> Histórico de acertos</a>
       <a href="manual-instrucao.html"><span class="selo" style="background:#7C93A2;">📘</span> Manual de Instrução</a>
@@ -259,6 +258,7 @@
               <th>Nome</th>
               <th>Índice</th>
               <th>Data da aposentadoria</th>
+              <th>Qtd. de parcelas</th>
               <th>Mês fim das parcelas</th>
               <th>Valor da parcela (código 10034)</th>
               <th>Valor atualizado</th>
@@ -392,6 +392,26 @@
     const [ano, mes] = yyyyMM.split('-');
     return `01/${mes}/${ano}`;
   }
+
+  // -------------------------------------------------------------------
+  // Parcelas: a 1ª parcela é paga no mês seguinte ao da aposentadoria,
+  // logo a N-ésima (última) é paga N meses depois da aposentadoria.
+  // Ex.: aposentadoria 2023-10, 36 parcelas -> mês fim 2026-10.
+  // -------------------------------------------------------------------
+  function somarMeses(yyyyMM, n){
+    const [ano, mes] = yyyyMM.split('-').map(Number);
+    const total = ano * 12 + (mes - 1) + n;
+    return `${Math.floor(total / 12)}-${String(total % 12 + 1).padStart(2, '0')}`;
+  }
+  function diferencaMeses(inicioYYYYMM, fimYYYYMM){
+    const [a1, m1] = inicioYYYYMM.split('-').map(Number);
+    const [a2, m2] = fimYYYYMM.split('-').map(Number);
+    return (a2 * 12 + m2) - (a1 * 12 + m1);
+  }
+  function calcularMesFim(dataAposentadoria, qtdParcelas){
+    if(!dataAposentadoria || !(qtdParcelas > 0)) return '';
+    return somarMeses(dataAposentadoria, qtdParcelas);
+  }
   function mostrarAviso(mensagem){
     toastEl.textContent = mensagem;
     toastEl.classList.add('visivel');
@@ -422,7 +442,7 @@
       dataFinalGlobal: dataFinalGlobalInput.value,
       servidores: Array.from(rows.values()).map(r => ({
         matricula: r.matricula, nome: r.nome, indice: r.indice,
-        dataAposentadoria: r.dataAposentadoria, mesFim: r.mesFim || '',
+        dataAposentadoria: r.dataAposentadoria, qtdParcelas: r.qtdParcelas, mesFim: r.mesFim || '',
         valorOriginal: r.valorOriginal, valorAtualizado: r.valorAtualizado,
         diferenca: r.diferenca, fator: r.fator, periodo: r.periodo, status: r.status || null
       }))
@@ -569,6 +589,7 @@
     const dataFinalGlobal = dataFinalGlobalInput.value;
     if(!dataFinalGlobal){ registro.erro = 'Defina a data final de referência no topo da página.'; }
     else if(!registro.dataAposentadoria){ registro.erro = 'Informe a data da aposentadoria desta linha.'; }
+    else if(!(registro.qtdParcelas > 0)){ registro.erro = 'Informe a quantidade de parcelas desta linha.'; }
     else if(registro.valorOriginal == null){ registro.erro = 'Informe o valor original da parcela.'; }
     else if(registro.dataAposentadoria > dataFinalGlobal){ registro.erro = 'A data da aposentadoria é posterior à data final de referência.'; }
     else if(registro.mesFim && dataFinalGlobal > registro.mesFim){
@@ -628,7 +649,8 @@
       nome: dados.nome || '',
       indice: dados.indice || 'INPC',
       dataAposentadoria: dados.dataAposentadoria || '',
-      mesFim: dados.mesFim || '',
+      qtdParcelas: null,
+      mesFim: '',
       valorOriginal: (dados.valorOriginal != null && !Number.isNaN(dados.valorOriginal)) ? dados.valorOriginal : null,
       valorAtualizado: (dados.valorAtualizado != null) ? dados.valorAtualizado : null,
       diferenca: (dados.diferenca != null) ? dados.diferenca : null,
@@ -637,6 +659,15 @@
       status: dados.status || null,
       erro: null,
     };
+    // Quantidade de parcelas: usa a informada; em registros antigos (sem a quantidade),
+    // deriva da diferença em meses entre o mês fim já salvo e a aposentadoria.
+    if(dados.qtdParcelas != null && Number(dados.qtdParcelas) > 0){
+      registro.qtdParcelas = Number(dados.qtdParcelas);
+    }else if(dados.mesFim && dados.dataAposentadoria){
+      const q = diferencaMeses(dados.dataAposentadoria, dados.mesFim);
+      registro.qtdParcelas = q > 0 ? q : null;
+    }
+    registro.mesFim = calcularMesFim(registro.dataAposentadoria, registro.qtdParcelas);
     rows.set(id, registro);
 
     const tr = document.createElement('tr');
@@ -652,7 +683,8 @@
         </select>
       </td>
       <td><input type="month" class="cell cell-data" value="${registro.dataAposentadoria}"></td>
-      <td><input type="month" class="cell cell-mesfim" value="${registro.mesFim}" title="Deixe em branco se o servidor continua recebendo a parcela"></td>
+      <td><input type="number" min="1" step="1" inputmode="numeric" class="cell cell-qtd" placeholder="Nº" value="${registro.qtdParcelas != null ? registro.qtdParcelas : ''}" title="Quantidade de parcelas. A 1ª parcela é paga no mês seguinte ao da aposentadoria."></td>
+      <td class="cell-resultado cell-mesfim" title="Calculado: mês da aposentadoria + quantidade de parcelas">${registro.mesFim ? formatarPeriodo(registro.mesFim) : '—'}</td>
       <td><input type="text" inputmode="decimal" class="cell cell-valor" placeholder="0,00" value="${registro.valorOriginal != null ? formatarMoeda(registro.valorOriginal) : ''}"></td>
       <td class="cell-resultado cell-atualizado">—</td>
       <td class="cell-resultado cell-diferenca">—</td>
@@ -667,8 +699,17 @@
     tr.querySelector('.cell-matricula').addEventListener('input', e => { registro.matricula = e.target.value; agendarSalvarRascunho(); });
     tr.querySelector('.cell-nome').addEventListener('input', e => { registro.nome = e.target.value; agendarSalvarRascunho(); });
     tr.querySelector('.cell-indice').addEventListener('change', e => { registro.indice = e.target.value; agendarSalvarRascunho(); });
-    tr.querySelector('.cell-data').addEventListener('change', e => { registro.dataAposentadoria = e.target.value; agendarSalvarRascunho(); });
-    tr.querySelector('.cell-mesfim').addEventListener('change', e => { registro.mesFim = e.target.value; agendarSalvarRascunho(); });
+    const atualizarMesFimDOM = () => {
+      registro.mesFim = calcularMesFim(registro.dataAposentadoria, registro.qtdParcelas);
+      tr.querySelector('.cell-mesfim').textContent = registro.mesFim ? formatarPeriodo(registro.mesFim) : '—';
+    };
+    tr.querySelector('.cell-data').addEventListener('change', e => { registro.dataAposentadoria = e.target.value; atualizarMesFimDOM(); agendarSalvarRascunho(); });
+    tr.querySelector('.cell-qtd').addEventListener('input', e => {
+      const n = parseInt(e.target.value, 10);
+      registro.qtdParcelas = n > 0 ? n : null;
+      atualizarMesFimDOM();
+      agendarSalvarRascunho();
+    });
     tr.querySelector('.cell-valor').addEventListener('change', e => {
       registro.valorOriginal = parseMoeda(e.target.value);
       e.target.value = registro.valorOriginal != null ? formatarMoeda(registro.valorOriginal) : '';
@@ -709,11 +750,12 @@
   // Exportação CSV
   // -------------------------------------------------------------------
   function exportarCSV(){
-    const linhas = [['Matrícula','Nome','Índice','Data Aposentadoria','Mês Fim','Valor Original','Valor Atualizado','Diferença','Fator','Situação'].join(';')];
+    const linhas = [['Matrícula','Nome','Índice','Data Aposentadoria','Qtd. Parcelas','Mês Fim','Valor Original','Valor Atualizado','Diferença','Fator','Situação'].join(';')];
     for(const registro of rows.values()){
       linhas.push([
         registro.matricula, registro.nome, labelIndice(registro.indice),
         registro.dataAposentadoria ? formatarPeriodo(registro.dataAposentadoria) : '',
+        registro.qtdParcelas != null ? registro.qtdParcelas : '',
         registro.mesFim ? formatarPeriodo(registro.mesFim) : '',
         registro.valorOriginal != null ? registro.valorOriginal.toFixed(2).replace('.', ',') : '',
         registro.valorAtualizado != null ? registro.valorAtualizado.toFixed(2).replace('.', ',') : '',
@@ -796,7 +838,7 @@
 
     const servidores = Array.from(rows.values()).map(r => ({
       matricula: r.matricula, nome: r.nome, indice: r.indice,
-      dataAposentadoria: r.dataAposentadoria, mesFim: r.mesFim || '',
+      dataAposentadoria: r.dataAposentadoria, qtdParcelas: r.qtdParcelas, mesFim: r.mesFim || '',
       valorOriginal: r.valorOriginal, valorAtualizado: r.valorAtualizado,
       diferenca: r.diferenca, fator: r.fator, periodo: r.periodo, status: r.status || null
     }));
