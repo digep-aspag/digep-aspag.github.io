@@ -225,7 +225,7 @@
         </ol>
         <div class="box box-dica">
           <strong>O que há de novo nesta versão do módulo</strong>
-          Botão <strong>remover PDF</strong> por versão · leitura automática do <strong>salário maternidade</strong> (código 1.0809) · <strong>INSS Patronal arredondado para baixo</strong> em centavos · botão de <strong>ajuste de RAT por versão</strong> na Conferência · Conferência <strong>aberta por padrão</strong> · impressão em <strong>retrato</strong>, com coluna e observação de salário maternidade quando houver · texto pronto para emitir os DARFs no <strong>SICALC</strong> em duas fases.
+          Botão <strong>remover PDF</strong> por versão · leitura automática do <strong>salário maternidade</strong> (códigos 1.0809 e 1.0704) · <strong>Versão 61 - 13º salário</strong> como quarto card (folha de décimo terceiro) · <strong>INSS Patronal arredondado para baixo</strong> em centavos · botão de <strong>ajuste de RAT por versão</strong> na Conferência · Conferência <strong>aberta por padrão</strong> · impressão em <strong>retrato</strong>, com coluna e observação de salário maternidade quando houver · texto pronto para emitir os DARFs no <strong>SICALC</strong> em duas fases.
         </div>
         <p>No final deste manual, a seção <a href="#exemplo">Exemplos completos</a> mostra o processo inteiro com números fictícios simples, para você comparar com o que estiver fazendo.</p>
       </section>
@@ -256,8 +256,8 @@
           <dt>Competência / Período de apuração</dt>
           <dd>O <strong>mês a que o cálculo se refere</strong> (por exemplo, a folha de agosto/2026) — não é o mês em que você está preenchendo o módulo, e sim o mês da folha que está sendo fechada.</dd>
 
-          <dt>Versão (01, 75, 76)</dt>
-          <dd>Identifica se é a <strong>folha normal do mês</strong> (Versão 01) ou uma <strong>reprocessagem/correção posterior</strong> feita pelo SIGRH depois que a folha normal já saiu (Versões 75 e 76). Na maioria dos meses, só a Versão 01 tem valores — 75 e 76 ficam zeradas, e isso é normal.</dd>
+          <dt>Versão (01, 75, 76 e 61)</dt>
+          <dd>Identifica se é a <strong>folha normal do mês</strong> (Versão 01) ou uma <strong>reprocessagem/correção posterior</strong> feita pelo SIGRH depois que a folha normal já saiu (Versões 75 e 76). Na maioria dos meses, só a Versão 01 tem valores — 75, 76 e 61 ficam zeradas, e isso é normal. A <strong>Versão 61 - 13º salário</strong> é a folha do <strong>décimo terceiro</strong> (em geral, dezembro): tem as mesmas regras de cálculo das demais e entra nos mesmos três DARFs.</dd>
 
           <dt>Grupo 53 / Grupo 54</dt>
           <dd>Duas situações de contrato dentro da mesma folha: <strong>Grupo 53 = servidores ativos</strong> (Folha Normal Ativo-RGPS) e <strong>Grupo 54 = contrato temporário</strong> (Folha Normal Contrato Temporário-RGPS). O relatório do SIGRH traz os dois separadamente, no mesmo PDF.</dd>
@@ -268,8 +268,8 @@
           <dt>Código de recolhimento (40910, 30910, 40912, 40949)</dt>
           <dd>Números que o SIGRH usa para identificar cada tipo de desconto do INSS descontado do servidor. Você não precisa decorar o que cada um significa — o módulo já sabe procurar esses números no PDF.</dd>
 
-          <dt>Salário maternidade (código 1.0809)</dt>
-          <dd>Valor pago pela folha às servidoras em licença-maternidade. No relatório do SIGRH aparece com o código <strong>1.0809</strong>. Neste módulo, esse valor é <strong>abatido do DARF Segurado</strong> (código 1082-01).</dd>
+          <dt>Salário maternidade (códigos 1.0809 e 1.0704)</dt>
+          <dd>Valor pago pela folha às servidoras em licença-maternidade. No relatório do SIGRH aparece com o código <strong>1.0809</strong> (na folha de 13º, Versão 61, o código é <strong>1.0704</strong> — "13.SALARIO MATER"). Neste módulo, esse valor é <strong>abatido do DARF Segurado</strong> (código 1082-01).</dd>
 
           <dt>Compensação</dt>
           <dd>Valor que a contabilidade manda abater do <strong>DARF Patronal</strong> (por exemplo, por um recolhimento feito a maior antes). Só se preenche quando a contabilidade informar.</dd>
@@ -338,6 +338,10 @@
           <strong>Versões 75 e 76</strong>
           Só existe PDF para essas versões quando o SIGRH gerou uma reprocessagem/correção da folha naquele mês. Se não houver, deixe os campos zerados — é o normal na maioria dos meses.
         </div>
+        <div class="box box-info">
+          <strong>Versão 61 - 13º salário</strong>
+          É o quarto card, ao lado da Versão 76, e recebe o PDF da folha de <strong>décimo terceiro</strong> (título do relatório: "VERSAO - 61 - DECIMO TERCEIRO SERV SEM VIN"). Funciona exatamente como as demais: um único PDF preenche os Grupos 53 e 54, os códigos, a Conferência e o salário maternidade. Nos outros meses, deixe zerado.
+        </div>
         <div class="box box-dica">
           <strong>Um valor não bateu ou não apareceu?</strong>
           Você pode digitar ou corrigir manualmente o valor de cada Grupo, a qualquer momento — o preenchimento automático é uma ajuda, não uma obrigação. Se aparecer <em>"Não encontrei este bloco… informe manualmente"</em> ou <em>"Não foi possível ler o PDF"</em>, digite o valor olhando o relatório.
@@ -353,7 +357,7 @@
           <tbody>
             <tr><td class="codigo">40910</td><td>+ soma</td><td>Desconto principal do INSS do segurado.</td></tr>
             <tr><td class="codigo">30910</td><td>− subtrai</td><td>Um valor que <strong>diminui</strong> o total (ex.: uma correção/estorno). Costuma ficar zerado.</td></tr>
-            <tr><td class="codigo">40912</td><td>+ soma</td><td>Desconto do INSS sobre o 13º salário.</td></tr>
+            <tr><td class="codigo">40912</td><td>+ soma</td><td>Desconto do INSS sobre o 13º salário. Na <strong>Versão 61 - 13º salário</strong> é o código que traz o valor (o 40910 costuma ficar zerado).</td></tr>
             <tr><td class="codigo">40949</td><td>+ soma</td><td>Desconto do INSS sobre férias.</td></tr>
           </tbody>
         </table>
@@ -365,18 +369,18 @@
       <!-- 6 -->
       <section id="base-calculo">
         <h2 class="sec-title"><span class="num">6</span>Base de cálculo e valores a recolher</h2>
-        <p>Esta é a tabela central do módulo — uma linha por versão de folha (01, 75, 76), mais uma linha <strong>"Versão 4 - Suplementar"</strong>, mais a linha <strong>Descontos (ajuste manual)</strong> e os totais.</p>
+        <p>Esta é a tabela central do módulo — uma linha por versão de folha (01, 75, 76 e 61 - 13º salário), mais uma linha <strong>"Versão 4 - Suplementar"</strong>, mais a linha <strong>Descontos (ajuste manual)</strong> e os totais.</p>
 
         <h3 class="sub-title">O que chega pronto e o que você pode digitar</h3>
-        <p>Nas linhas das <strong>Versões 01, 75 e 76</strong>, três colunas são alimentadas automaticamente pelo PDF:</p>
+        <p>Nas linhas das <strong>Versões 01, 75, 76 e 61</strong>, três colunas são alimentadas automaticamente pelo PDF:</p>
         <ul>
           <li><strong>Salário normal</strong> — soma dos Grupos 53 + 54 da seção <a href="#patronal">INSS Patronal por versão</a>.</li>
           <li><strong>Desc. do segurado</strong> — soma dos códigos da seção <a href="#codigos">Detalhamento por código</a>.</li>
-          <li><strong>Salário maternidade</strong> — código 1.0809 lido do PDF (veja a <a href="#maternidade">seção 7</a>).</li>
+          <li><strong>Salário maternidade</strong> — códigos 1.0809 e 1.0704 lidos do PDF (veja a <a href="#maternidade">seção 7</a>).</li>
         </ul>
         <div class="box box-atencao">
           <strong>Digitou e o número voltou?</strong>
-          Essas três colunas, nas Versões 01/75/76, são <strong>recalculadas a partir da origem</strong> toda vez que o módulo recalcula (ou seja, a cada alteração em qualquer campo). Se você digitar nelas, o valor do PDF reaparece. Para mudar o resultado, corrija <strong>na origem</strong> (o valor do Grupo, ou o código no Detalhamento) ou use a linha <strong>"Descontos (ajuste manual)"</strong>. A linha <strong>Suplementar</strong> é 100% manual.
+          Essas três colunas, nas Versões 01/75/76/61, são <strong>recalculadas a partir da origem</strong> toda vez que o módulo recalcula (ou seja, a cada alteração em qualquer campo). Se você digitar nelas, o valor do PDF reaparece. Para mudar o resultado, corrija <strong>na origem</strong> (o valor do Grupo, ou o código no Detalhamento) ou use a linha <strong>"Descontos (ajuste manual)"</strong>. A linha <strong>Suplementar</strong> é 100% manual.
         </div>
         <p>As demais colunas — <strong>Rem. exp. ag. nocivo</strong>, <strong>13º salário</strong>, <strong>Compensação</strong> e <strong>Ded. salário família</strong> — são digitadas por você e raramente têm valor neste órgão. Só preencha se a contabilidade/RH confirmar que existe esse caso no mês.</p>
 
@@ -398,6 +402,10 @@
           <strong>Linha "Descontos" (ajuste manual)</strong>
           É uma linha separada para correções pontuais que não se encaixam em nenhuma versão — pode ser um valor negativo. Ela entra direto no <strong>Total geral</strong> e nos DARFs. Não preencha por padrão; use só se a contabilidade pedir um ajuste específico.
         </div>
+        <div class="box box-info">
+          <strong>Versão 61 - 13º salário na Base de cálculo</strong>
+          A regra é a mesma das outras versões: a "BASE I.N.S.S PATRONAL" do PDF entra inteira no <strong>Salário normal</strong> e a coluna "13º salário" continua vazia — o resultado (RAT + INSS) bate com o "VALOR I.N.S.S. A RECOLHER" do relatório. O desconto do segurado vem do código 40912.
+        </div>
         <p>O <strong>Total geral</strong> no final da tabela é o que efetivamente vira as guias — veja a seção <a href="#resultado">Resultado</a>.</p>
       </section>
 
@@ -407,13 +415,17 @@
         <p>Existem dois lugares ligados ao salário maternidade, e eles têm funções diferentes:</p>
 
         <h3 class="sub-title">a) Coluna "Salário maternidade" da Base de cálculo — automática</h3>
-        <p>Ao anexar o PDF de uma versão, o módulo procura o código <strong>1.0809</strong> em cada bloco (Grupo 53 e Grupo 54) e <strong>soma os valores na coluna "Salário maternidade" daquela versão</strong>. Esse valor:</p>
+        <p>Ao anexar o PDF de uma versão, o módulo procura os códigos <strong>1.0809</strong> e <strong>1.0704</strong> em cada bloco (Grupo 53 e Grupo 54) e <strong>soma os valores na coluna "Salário maternidade" daquela versão</strong>. Esse valor:</p>
         <ul>
           <li>reduz o <strong>Total a recolher</strong> da versão;</li>
           <li>reduz o <strong>DARF Segurado (1082-01)</strong>;</li>
           <li>faz a impressão incluir a coluna <strong>"Sal. maternidade"</strong> e uma observação sobre o DARF Segurado (seção 10).</li>
         </ul>
-        <p>Se o código 1.0809 não existir no PDF, a coluna fica <strong>0,00</strong> — é o normal na maioria dos meses.</p>
+        <p>Se nenhum dos dois códigos existir no PDF, a coluna fica <strong>0,00</strong> — é o normal na maioria dos meses.</p>
+        <div class="box box-info">
+          <strong>Código 1.0704 (13º salário maternidade)</strong>
+          Aparece só na folha de 13º (<strong>Versão 61 - 13º salário</strong>), com o nome "13.SALARIO MATER". O módulo o soma ao 1.0809 e o trata da mesma forma: reduz o <strong>Total a recolher</strong> da versão e o <strong>DARF Segurado (1082-01)</strong>. Essa é a regra adotada neste módulo; havendo dúvida, confirme com a contabilidade.
+        </div>
 
         <h3 class="sub-title">b) Painel "Dedução salário maternidade" — apenas um registro</h3>
         <p>Este painel (que começa recolhido; clique no título para abrir) é uma lista de <strong>nome, matrícula e valor</strong> das servidoras afastadas. Use <strong>"+ adicionar servidora"</strong> se quiser registrar quem são. Atenção: <strong>ele não altera nenhum cálculo</strong> — o abatimento que vale vem do código 1.0809 do PDF. Os dados da lista são salvos com o acerto e saem na planilha de Excel.</p>
@@ -427,7 +439,7 @@
       <section id="conferencia">
         <h2 class="sec-title"><span class="num">8</span>Conferência por versão de folha</h2>
         <p>Esta seção existe para <strong>bater os valores calculados pelo módulo com os valores que o próprio SIGRH já calculou</strong> no PDF, na linha "VALOR I.N.S.S. A RECOLHER" — uma checagem de segurança antes de gerar as guias. Ela já vem <strong>aberta</strong>; se quiser esconder, clique no título.</p>
-        <p>O campo <span class="campo">VALOR I.N.S.S. A RECOLHER</span> por versão e grupo é preenchido pelo mesmo PDF anexado na seção 4. Logo abaixo, para <strong>cada versão</strong> (01, 75, 76), o módulo compara esse valor (G53 + G54) com o <strong>RAT + INSS Patronal</strong> que ele mesmo calculou:</p>
+        <p>O campo <span class="campo">VALOR I.N.S.S. A RECOLHER</span> por versão e grupo é preenchido pelo mesmo PDF anexado na seção 4. Logo abaixo, para <strong>cada versão</strong> (01, 75, 76 e 61), o módulo compara esse valor (G53 + G54) com o <strong>RAT + INSS Patronal</strong> que ele mesmo calculou:</p>
         <ul>
           <li><strong>Mensagem verde</strong> — os dois valores batem, nada a fazer.</li>
           <li><strong>Mensagem amarela com um botão</strong> — há diferença (normalmente centavos). Clique em <strong>"Aplicar diferença de R$ … no RAT (Versão …)"</strong> para corrigir. O ajuste entra só no RAT daquela versão, e o <strong>RAT e o Total corrigidos aparecem também na impressão</strong>.</li>
@@ -606,6 +618,28 @@
 
         <h3 class="sub-title">Exemplo C — INSS Patronal truncado</h3>
         <p>Se a base for R$ 628,04: 628,04 × 20% = 125,608. O módulo mostra <strong>R$ 125,60</strong> (corta, não arredonda). Já o RAT e o SAT usam arredondamento comum.</p>
+
+        <h3 class="sub-title">Exemplo D — folha de 13º (Versão 61 - 13º salário)</h3>
+        <div class="card-mock">
+          <div class="rot">Situação</div>
+          Competência 12/2026. Só a <strong>Versão 61 - 13º salário</strong> tem movimento. O PDF traz Grupo 53 (Ativo) com base de R$ 100.000,00 e Grupo 54 (Temporário) com base de R$ 50.000,00; o código 40912 (INSS sobre 13º) soma R$ 8.000,00 no Grupo 53 e R$ 4.000,00 no Grupo 54; e há o código <strong>1.0704</strong> de R$ 500,00 no Grupo 53.
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Item</th><th>Cálculo</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Salário normal (G53 + G54)</td><td>100.000,00 + 50.000,00</td><td class="num">R$ 150.000,00</td></tr>
+            <tr><td>Desc. do segurado (40912)</td><td>8.000,00 + 4.000,00</td><td class="num">R$ 12.000,00</td></tr>
+            <tr><td>Salário maternidade (1.0704)</td><td>500,00 + 0,00</td><td class="num">R$ 500,00</td></tr>
+            <tr><td>RAT</td><td>150.000,00 × 2,8496%</td><td class="num">R$ 4.274,40</td></tr>
+            <tr><td>INSS patronal</td><td>150.000,00 × 20%</td><td class="num">R$ 30.000,00</td></tr>
+            <tr><td>Total a recolher da versão</td><td>12.000,00 + 4.274,40 + 30.000,00 − 500,00</td><td class="num"><strong>R$ 45.774,40</strong></td></tr>
+            <tr><td>DARF Patronal — 1138-01</td><td>30.000,00 + SAT 0,00</td><td class="num">R$ 30.000,00</td></tr>
+            <tr><td>DARF Segurado — 1082-01</td><td>12.000,00 − 500,00</td><td class="num"><strong>R$ 11.500,00</strong></td></tr>
+            <tr><td>DARF RAT — 1646-01</td><td>—</td><td class="num">R$ 4.274,40</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="2">Total geral (30.000,00 + 11.500,00 + 4.274,40)</td><td class="num">R$ 45.774,40</td></tr></tfoot>
+        </table>
+        <p>Conferência da versão: o "VALOR I.N.S.S. A RECOLHER" do PDF (22.849,60 + 11.424,80 = 34.274,40) é igual a RAT + INSS (4.274,40 + 30.000,00) → mensagem verde. Na "Conferência total a recolher" aparece o aviso amarelo com diferença de <strong>R$ 500,00</strong> — exatamente o salário maternidade, portanto esperado (seção 8).</p>
       </section>
 
       <!-- 13 -->
@@ -622,7 +656,7 @@
         <p>Confira se o PDF é realmente o relatório PAGEMP01 e se contém "Folha Normal Ativo-RGPS" e/ou "Contrato Temporário". Se só houver um dos blocos, é normal o outro grupo ficar zerado.</p>
 
         <h3 class="sub-title">Um valor apareceu zerado (0,00), é normal?</h3>
-        <p>Na maioria dos meses, sim. SAT costuma ser zero; os códigos 30910 e 40949 às vezes não têm movimento; o salário maternidade só existe quando há servidora afastada; e as Versões 75/76 só têm valor quando há reprocessagem. Só se preocupe se o total não bater na <a href="#conferencia">Conferência</a>.</p>
+        <p>Na maioria dos meses, sim. SAT costuma ser zero; os códigos 30910 e 40949 às vezes não têm movimento; o salário maternidade só existe quando há servidora afastada; e as Versões 75, 76 e 61 só têm valor quando há reprocessagem ou folha de 13º. Só se preocupe se o total não bater na <a href="#conferencia">Conferência</a>.</p>
 
         <h3 class="sub-title">Digitei no "Salário normal" (ou no Desc. do segurado / Sal. maternidade) e o valor voltou</h3>
         <p>Nas Versões 01/75/76 essas colunas são recalculadas a partir do PDF. Corrija na origem (valor do Grupo ou código) ou use a linha "Descontos (ajuste manual)". Detalhes na <a href="#base-calculo">seção 6</a>.</p>
@@ -637,10 +671,16 @@
         <p>Se você tem Compensação, Salário maternidade ou Dedução salário-família preenchidos, a diferença igual à soma desses valores é esperada (veja a <a href="#conferencia">seção 8</a>). Se for outro valor, revise os lançamentos.</p>
 
         <h3 class="sub-title">A coluna "Sal. maternidade" não apareceu na impressão</h3>
-        <p>Ela só aparece quando alguma versão tem valor de salário maternidade. Sem o código 1.0809 no PDF, a coluna e a observação do DARF Segurado ficam de fora de propósito.</p>
+        <p>Ela só aparece quando alguma versão tem valor de salário maternidade. Sem os códigos 1.0809/1.0704 no PDF, a coluna e a observação do DARF Segurado ficam de fora de propósito.</p>
 
-        <h3 class="sub-title">Esqueci de anexar o PDF de uma versão (75 ou 76)</h3>
-        <p>Sem problema — se não houve reprocessagem naquele mês, essas versões devem ficar zeradas. Só precisam de PDF quando o SIGRH gerar uma versão de correção.</p>
+        <h3 class="sub-title">Para que serve a "Versão 61 - 13º salário"</h3>
+        <p>É a folha do décimo terceiro, que o SIGRH gera como uma versão própria (título "…DECIMO TERCEIRO SERV SEM VIN"). Anexe o PDF dela no quarto card, da mesma forma que nas outras versões. Os DARFs finais já somam todas as versões, inclusive a 61. Em meses sem 13º, deixe-a zerada.</p>
+
+        <h3 class="sub-title">Abri um acerto salvo antes da Versão 61 existir</h3>
+        <p>Funciona normalmente: o acerto antigo abre com a Versão 61 zerada, sem perder nenhum dado já salvo. Para incluir uma folha de 13º nele, anexe o PDF no quarto card e salve de novo.</p>
+
+        <h3 class="sub-title">Esqueci de anexar o PDF de uma versão (75, 76 ou 61)</h3>
+        <p>Sem problema — se não houve reprocessagem naquele mês, essas versões devem ficar zeradas. Só precisam de PDF quando o SIGRH gerar uma versão de correção (75/76) ou a folha de 13º (61).</p>
 
         <h3 class="sub-title">Cliquei em "Limpar / reiniciar" sem querer</h3>
         <p>Isso zera o que estava na tela. Não afeta o que você já salvou no Portal — se foi um acerto salvo, basta reabri-lo pelo Histórico.</p>
@@ -666,8 +706,8 @@
         <h2 class="sec-title"><span class="num">14</span>Checklist antes de salvar</h2>
         <ul class="checklist">
           <li>A <strong>Competência (folha)</strong> está preenchida com o mês correto.</li>
-          <li>O PDF da <strong>Versão 01</strong> foi anexado e os dois grupos mostram "✓ lido do PDF" (nome do arquivo conferido; se estava errado, usou <strong>remover PDF</strong>). As Versões 75/76 foram conferidas — zeradas se não houve reprocessagem, ou com PDF anexado se houve.</li>
-          <li>Se há servidora em licença-maternidade, a coluna <strong>Salário maternidade</strong> da versão está com o valor do código 1.0809.</li>
+          <li>O PDF da <strong>Versão 01</strong> foi anexado e os dois grupos mostram "✓ lido do PDF" (nome do arquivo conferido; se estava errado, usou <strong>remover PDF</strong>). As Versões 75, 76 e 61 foram conferidas — zeradas se não houve reprocessagem nem folha de 13º, ou com PDF anexado se houve.</li>
+          <li>Se há servidora em licença-maternidade, a coluna <strong>Salário maternidade</strong> da versão está com o valor dos códigos 1.0809/1.0704.</li>
           <li>Compensação, Ded. salário-família e a linha "Descontos" só têm valor se a contabilidade informou.</li>
           <li>Na <strong>Conferência por versão</strong>, as três versões estão verdes (diferenças de centavos corrigidas com o botão de ajuste do RAT).</li>
           <li>Na <strong>Conferência total</strong>, qualquer aviso amarelo foi explicado pelas deduções lançadas.</li>

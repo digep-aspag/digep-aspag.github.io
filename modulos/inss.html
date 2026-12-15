@@ -97,6 +97,16 @@
   td.col-nome{min-width:150px; font-weight:600; color:var(--azul-900);}
   td.col-nome input{text-align:left; font-weight:600;}
   .table-scroll{overflow-x:auto; border-radius:var(--radius);}
+  /* tabelas com 4 versões x 2 grupos: colunas mais estreitas para evitar rolagem lateral */
+  table.calc.compacta{min-width:900px; table-layout:fixed; font-size:.72rem;}
+  table.calc.compacta thead th{padding:7px 3px; font-size:.6rem; letter-spacing:.01em;}
+  table.calc.compacta tbody td, table.calc.compacta tfoot td{padding:3px 2px;}
+  table.calc.compacta input{min-width:0; padding:5px 3px; font-size:.72rem;}
+  table.calc.compacta td.col-nome{min-width:0; width:118px;}
+  #tabela-conferencia td.col-nome{width:165px;}
+  table.calc.compacta td.col-nome input{font-size:.68rem;}
+  table.calc.compacta thead tr.group th:first-child{width:118px;}
+  #tabela-conferencia thead tr.group th:first-child{width:165px;}
 
   table.simples{width:100%; border-collapse:collapse; font-size:.82rem;}
   table.simples th{text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.03em; color:var(--cinza-600); padding:6px 8px; border-bottom:2px solid var(--cinza-300);}
@@ -142,19 +152,19 @@
   .aviso.info{background:var(--azul-100); color:var(--azul-800);}
 
   /* -------- Painel INSS Patronal (versões x grupos x PDF) -------- */
-  .patronal-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px;}
+  .patronal-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(218px,1fr)); gap:10px;}
   .patronal-versao{border:1px solid var(--cinza-300); border-radius:8px; overflow:hidden;}
-  .patronal-versao-head{background:var(--azul-800); color:#fff; padding:8px 12px; font-size:.85rem; font-weight:700; display:flex; justify-content:space-between; align-items:center;}
+  .patronal-versao-head{background:var(--azul-800); color:#fff; padding:8px 10px; font-size:.82rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:2px 8px;}
   .patronal-versao-head .total{font-size:.78rem; font-weight:700;}
   .patronal-upload{padding:10px 12px; border-bottom:1px solid var(--cinza-300); background:var(--cinza-100);}
   .patronal-upload label{display:block; font-size:.66rem; text-transform:uppercase; letter-spacing:.03em; color:var(--cinza-600); margin-bottom:4px;}
   .patronal-upload input[type="file"]{font-size:.7rem; width:100%;}
   .patronal-upload .arquivo-nome{font-size:.66rem; color:var(--cinza-600); margin-top:4px; word-break:break-all;}
   .patronal-grupos{display:grid; grid-template-columns:1fr 1fr; gap:0;}
-  .patronal-grupo{padding:10px 12px; border-right:1px solid var(--cinza-300);}
+  .patronal-grupo{padding:8px 8px; border-right:1px solid var(--cinza-300); min-width:0;}
   .patronal-grupo:last-child{border-right:none;}
   .patronal-grupo label{display:block; font-size:.66rem; text-transform:uppercase; letter-spacing:.03em; color:var(--cinza-600); margin-bottom:4px;}
-  .patronal-grupo input[type="text"]{width:100%; padding:6px 8px; border:1px solid var(--cinza-300); border-radius:5px; font-size:.85rem; text-align:right;}
+  .patronal-grupo input[type="text"]{width:100%; padding:6px 6px; border:1px solid var(--cinza-300); border-radius:5px; font-size:.85rem; text-align:right;}
   .patronal-grupo .arquivo-nome{font-size:.66rem; color:var(--cinza-600); margin-top:3px; word-break:break-all;}
   .patronal-grupo .status-extracao{font-size:.66rem; margin-top:3px;}
   .patronal-grupo .status-extracao.ok{color:var(--verde);}
@@ -189,6 +199,9 @@
   .doc-table{width:100%; border-collapse:collapse; font-size:.72rem; margin-top:4px;}
   .doc-table th{background:#eef2f6; text-align:left; padding:4px 6px; border:1px solid #ccc;}
   .doc-table td{padding:4px 6px; border:1px solid #ccc;}
+  .doc-table-codigos{font-size:.62rem;}
+  .doc-table-codigos th, .doc-table-codigos td{padding:3px 3px;}
+  .doc-table-codigos td:not(:first-child){text-align:right; white-space:nowrap;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -333,7 +346,7 @@
     </div>
     <div class="panel-body">
       <p style="font-size:.75rem;color:var(--cinza-600);margin-top:-4px;margin-bottom:10px;">
-        Anexe o PDF do resumo de proventos e descontos de cada versão (01, 75, 76). O aplicativo procura no PDF o valor de <b>"BASE I.N.S.S PATRONAL"</b> e os códigos do segurado (40910, 30910, 40912, 40949) e preenche os campos automaticamente. Se o PDF tiver os dois blocos — <b>Folha Normal Ativo-RGPS</b> e <b>Folha Normal Contrato Temporário-RGPS</b> — ele preenche o <b>Grupo 53</b> (Ativo) e o <b>Grupo 54</b> (Temporário) de uma só vez, mesmo anexando em apenas um dos dois campos. Quando o PDF não tem texto selecionável (é uma imagem/relatório "escaneado"), o app usa <b>reconhecimento de texto (OCR)</b> automaticamente — isso pode levar de 10 a 60 segundos. Você pode digitar/corrigir qualquer valor manualmente a qualquer momento.
+        Anexe o PDF do resumo de proventos e descontos de cada versão (01, 75, 76 e 61 - 13º salário). O aplicativo procura no PDF o valor de <b>"BASE I.N.S.S PATRONAL"</b> e os códigos do segurado (40910, 30910, 40912, 40949) e preenche os campos automaticamente. Se o PDF tiver os dois blocos — <b>Folha Normal Ativo-RGPS</b> e <b>Folha Normal Contrato Temporário-RGPS</b> — ele preenche o <b>Grupo 53</b> (Ativo) e o <b>Grupo 54</b> (Temporário) de uma só vez, mesmo anexando em apenas um dos dois campos. Quando o PDF não tem texto selecionável (é uma imagem/relatório "escaneado"), o app usa <b>reconhecimento de texto (OCR)</b> automaticamente — isso pode levar de 10 a 60 segundos. Você pode digitar/corrigir qualquer valor manualmente a qualquer momento.
       </p>
       <div class="patronal-grid" id="patronal-grid"></div>
     </div>
@@ -347,7 +360,8 @@
     </div>
     <div class="panel-body">
       <div class="table-scroll">
-        <table class="calc" id="tabela-codigos" style="min-width:980px;">
+        <table class="calc compacta" id="tabela-codigos">
+          <colgroup><col style="width:118px"><col style="width:34px"><col><col><col><col><col><col><col><col><col style="width:92px"><col style="width:66px"></colgroup>
           <thead>
             <tr class="group">
               <th rowspan="2">Código</th>
@@ -355,10 +369,12 @@
               <th colspan="2">Versão 01</th>
               <th colspan="2">Versão 75</th>
               <th colspan="2">Versão 76</th>
+              <th colspan="2">Versão 61 (13º)</th>
               <th rowspan="2">Total</th>
               <th rowspan="2"></th>
             </tr>
             <tr>
+              <th>Grupo 53</th><th>Grupo 54</th>
               <th>Grupo 53</th><th>Grupo 54</th>
               <th>Grupo 53</th><th>Grupo 54</th>
               <th>Grupo 53</th><th>Grupo 54</th>
@@ -372,7 +388,7 @@
         <button class="btn btn-sm" onclick="addCodigoExtra()">+ adicionar código</button>
       </div>
       <p style="font-size:.75rem;color:var(--cinza-600);margin-top:6px;">
-        Os códigos <b>40910</b>, <b>30910</b>, <b>40912</b> e <b>40949</b> são fixos (não podem ser removidos; o número do código aparece só na primeira coluna). O código <b>30910</b> entra como <b>subtração</b> do valor do <b>40910</b>. Códigos que você adicionar podem ser removidos livremente. O total de cada versão (01, 75, 76) alimenta o campo <b>"Desc. do segurado"</b> da respectiva linha na Base de Cálculo, abaixo — que também pode ser alterado manualmente.
+        Os códigos <b>40910</b>, <b>30910</b>, <b>40912</b> e <b>40949</b> são fixos (não podem ser removidos; o número do código aparece só na primeira coluna). O código <b>30910</b> entra como <b>subtração</b> do valor do <b>40910</b>. Códigos que você adicionar podem ser removidos livremente. O total de cada versão (01, 75, 76, 61) alimenta o campo <b>"Desc. do segurado"</b> da respectiva linha na Base de Cálculo, abaixo — que também pode ser alterado manualmente.
       </p>
     </div>
   </section>
@@ -446,16 +462,19 @@
     </div>
     <div class="panel-body">
       <div class="table-scroll">
-        <table class="calc" id="tabela-conferencia" style="min-width:980px;">
+        <table class="calc compacta" id="tabela-conferencia">
+          <colgroup><col style="width:165px"><col><col><col><col><col><col><col><col><col style="width:92px"></colgroup>
           <thead>
             <tr class="group">
               <th rowspan="2">Campo</th>
               <th colspan="2">Versão 01</th>
               <th colspan="2">Versão 75</th>
               <th colspan="2">Versão 76</th>
+              <th colspan="2">Versão 61 (13º)</th>
               <th rowspan="2">Total</th>
             </tr>
             <tr>
+              <th>Grupo 53</th><th>Grupo 54</th>
               <th>Grupo 53</th><th>Grupo 54</th>
               <th>Grupo 53</th><th>Grupo 54</th>
               <th>Grupo 53</th><th>Grupo 54</th>
@@ -525,6 +544,15 @@
 /* =====================================================================
    ESTADO
    ===================================================================== */
+/* Versões de folha tratadas pelo módulo, na ordem em que aparecem nos cards e tabelas.
+   Para incluir uma nova versão no futuro: acrescente a chave aqui e o nome em NOMES_VERSAO
+   (o restante do módulo, inclusive acertos antigos já salvos, se adapta via normalizarEstado). */
+const VERSOES = ['v01','v75','v76','v61'];
+const NOMES_VERSAO = {v01:'Versão 01', v75:'Versão 75', v76:'Versão 76', v61:'Versão 61 - 13º salário'};
+const NOMES_VERSAO_CURTO = {v01:'Versão 01', v75:'Versão 75', v76:'Versão 76', v61:'Versão 61 (13º)'};
+/* Códigos do SIGRH somados em "Salário maternidade": 1.0809 (folha normal) e 1.0704 (13º salário — só existe na v61) */
+const CODIGOS_MATERNIDADE = ['10809','10704'];
+
 let estado = {
   orgao: 'INSTITUTO DO MEIO AMBIENTE E DOS RECURSOS HÍDRICOS DO DISTRITO FEDERAL – BRASÍLIA AMBIENTAL',
   unidade: 'ÓRGÃO 029 - UA - 001',
@@ -537,8 +565,8 @@ let estado = {
   // linhas da Base de Cálculo — "chave" é usada para receber o total do INSS Patronal
   linhas: [
     {chave:'v01', nome:'Versão 01', salNormal:0, remAgNoc:0, decimo:0, descSeg:0, compensacao:0, salMat:0, dedFam:0, ajusteRat:0},
-    {chave:'v76', nome:'Versão 76', salNormal:0, remAgNoc:0, decimo:0, descSeg:0, compensacao:0, salMat:0, dedFam:0, ajusteRat:0},
     {chave:'v75', nome:'Versão 75', salNormal:0, remAgNoc:0, decimo:0, descSeg:0, compensacao:0, salMat:0, dedFam:0, ajusteRat:0},
+    {chave:'v76', nome:'Versão 76', salNormal:0, remAgNoc:0, decimo:0, descSeg:0, compensacao:0, salMat:0, dedFam:0, ajusteRat:0},
     {chave:'suplementar', nome:'Versão 4 - Suplementar', salNormal:0, remAgNoc:0, decimo:0, descSeg:0, compensacao:0, salMat:0, dedFam:0, ajusteRat:0}
   ],
   descontos: {salNormal:0, remAgNoc:0, decimo:0, descSeg:0, rat:0, inss:0, sat:0, compensacao:0, salMat:0, dedFam:0},
@@ -546,16 +574,16 @@ let estado = {
   // códigos fixos do segurado — 30910 tem sinal -1 (subtrai do 40910)
   // cada código guarda valores separados por versão (v01/v75/v76) e grupo (grupo53/grupo54)
   codigosFixos: [
-    {cod:'40910', sinal:1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0} }},
-    {cod:'30910', sinal:-1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0} }},
-    {cod:'40912', sinal:1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0} }},
-    {cod:'40949', sinal:1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0} }}
+    {cod:'40910', sinal:1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0} }},
+    {cod:'30910', sinal:-1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0} }},
+    {cod:'40912', sinal:1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0} }},
+    {cod:'40949', sinal:1, valores:{ v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0} }}
   ],
   codigosExtras: [],
 
   maternidade: [],
 
-  // INSS Patronal por versão (01, 75, 76) x grupo (53, 54) — alimenta o Salário Normal da Base de Cálculo
+  // INSS Patronal por versão (01, 75, 76, 61) x grupo (53, 54) — alimenta o Salário Normal da Base de Cálculo
   patronal: {
     v01: { arquivo:'', grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''} },
     v75: { arquivo:'', grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''} },
@@ -569,13 +597,41 @@ let estado = {
     v76: { grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''} }
   },
 
-  // "Salário maternidade" (código 1.0809) por versão/grupo — lido do mesmo PDF do INSS Patronal, alimenta o campo "Salário maternidade" da Base de Cálculo
+  // "Salário maternidade" (códigos 1.0809 e 1.0704) por versão/grupo — lido do mesmo PDF do INSS Patronal, alimenta o campo "Salário maternidade" da Base de Cálculo
   maternidadePdf: {
     v01: { grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''} },
     v75: { grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''} },
     v76: { grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''} }
   }
 };
+
+/* Garante que o estado (inicial ou vindo de um acerto salvo antes de uma versão existir)
+   tenha todas as versões de VERSOES em todas as estruturas. Não altera valores já existentes. */
+function normalizarEstado(e){
+  e.patronal = e.patronal || {};
+  e.confInss = e.confInss || {};
+  e.maternidadePdf = e.maternidadePdf || {};
+  e.codigosFixos = e.codigosFixos || [];
+  e.codigosExtras = e.codigosExtras || [];
+  e.maternidade = e.maternidade || [];
+  e.linhas = e.linhas || [];
+  VERSOES.forEach(v=>{
+    if(!e.patronal[v]) e.patronal[v] = {arquivo:'', grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''}};
+    if(!e.confInss[v]) e.confInss[v] = {grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''}};
+    if(!e.maternidadePdf[v]) e.maternidadePdf[v] = {grupo53:{valor:0, status:''}, grupo54:{valor:0, status:''}};
+    [...e.codigosFixos, ...e.codigosExtras].forEach(c=>{
+      c.valores = c.valores || {};
+      if(!c.valores[v]) c.valores[v] = {grupo53:0, grupo54:0};
+    });
+    if(!e.linhas.some(l=>l.chave===v)){
+      const nova = {chave:v, nome:NOMES_VERSAO[v], salNormal:0, remAgNoc:0, decimo:0, descSeg:0, compensacao:0, salMat:0, dedFam:0, ajusteRat:0};
+      const iSup = e.linhas.findIndex(l=>l.chave==='suplementar');
+      if(iSup >= 0) e.linhas.splice(iSup, 0, nova); else e.linhas.push(nova);
+    }
+  });
+  return e;
+}
+normalizarEstado(estado);
 
 if(window.pdfjsLib){
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -623,7 +679,7 @@ function todosCodigos(){
 }
 function calcTotalLinhaCodigo(c){
   let soma = 0;
-  ['v01','v75','v76'].forEach(chave=>{
+  VERSOES.forEach(chave=>{
     soma += (c.valores[chave].grupo53||0) + (c.valores[chave].grupo54||0);
   });
   return round2(soma * c.sinal);
@@ -637,7 +693,7 @@ function calcCodigosPorVersao(chave){
 }
 
 function aplicarVinculosNaBase(){
-  ['v01','v75','v76'].forEach(chave=>{
+  VERSOES.forEach(chave=>{
     const linha = estado.linhas.find(l=>l.chave===chave);
     if(!linha) return;
     linha.salNormal = calcPatronalTotal(chave);
@@ -648,11 +704,7 @@ function aplicarVinculosNaBase(){
 
 function renderPatronal(){
   const grid = document.getElementById('patronal-grid');
-  const versoes = [
-    {chave:'v01', titulo:'Versão 01'},
-    {chave:'v75', titulo:'Versão 75'},
-    {chave:'v76', titulo:'Versão 76'}
-  ];
+  const versoes = VERSOES.map(chave=>({chave, titulo:NOMES_VERSAO[chave]}));
   grid.innerHTML = versoes.map(v=>{
     const total = calcPatronalTotal(v.chave);
     const p = estado.patronal[v.chave];
@@ -662,7 +714,7 @@ function renderPatronal(){
         <span class="total">Total: R$ ${fmtMoney(total)}</span>
       </div>
       <div class="patronal-upload">
-        <label>PDF do resumo (Ativo-RGPS + Contrato Temporário-RGPS)</label>
+        <label>PDF do resumo (Ativo + Temporário)</label>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <input type="file" accept="application/pdf" style="width:auto; flex:1; min-width:140px;" onchange="onPdfSelecionadoVersao('${v.chave}', this)">
           ${p.arquivo ? `<button class="btn btn-sm btn-danger" type="button" onclick="removerPdfVersao('${v.chave}')">remover PDF</button>` : ''}
@@ -671,7 +723,7 @@ function renderPatronal(){
       </div>
       <div class="patronal-grupos">
         ${grupoValorHtml(v.chave, 'grupo53', 'Grupo 53 (Ativo)')}
-        ${grupoValorHtml(v.chave, 'grupo54', 'Grupo 54 (Temporário)')}
+        ${grupoValorHtml(v.chave, 'grupo54', 'Grupo 54 (Temp.)')}
       </div>
     </div>`;
   }).join('');
@@ -691,7 +743,7 @@ function grupoValorHtml(chave, grupo, titulo){
     statusHtml = `<div class="status-extracao busy">Lendo…</div>`;
   }
   return `<div class="patronal-grupo">
-    <label>${titulo} — Valor (INSS Patronal)</label>
+    <label title="Valor de BASE I.N.S.S PATRONAL">${titulo}</label>
     <input type="text" value="${fmtMoney(g.valor)}" oninput="estado.patronal['${chave}']['${grupo}'].valor=parseNum(this.value); recalcular();">
     ${statusHtml}
   </div>`;
@@ -935,8 +987,13 @@ function extrairDeSecao(textoSecao, codigosParaProcurar){
     codigos[cod] = valorDoCodigo(cod);
   });
 
-  // código 1.0809 (provento "SALARIO MATERNIDADE") — alimenta o campo "Salário maternidade" da Base de Cálculo
-  const salarioMaternidade = valorDoCodigo('10809');
+  // códigos 1.0809 (SALARIO MATERNIDADE) e 1.0704 (13.SALARIO MATER, só na v61) — somados, alimentam o campo
+  // "Salário maternidade" da Base de Cálculo. Continua null se nenhum dos dois existir no bloco.
+  let salarioMaternidade = null;
+  CODIGOS_MATERNIDADE.forEach(cod=>{
+    const v = valorDoCodigo(cod);
+    if(v !== null) salarioMaternidade = round2((salarioMaternidade||0) + v);
+  });
 
   return {baseInssPatronal, valorInssRecolher, codigos, salarioMaternidade};
 }
@@ -1072,6 +1129,8 @@ function linhaCodigoHtml(c, tipo, idx){
     <td>${campoValorCodigo(tipo, idx, 'v75', 'grupo54')}</td>
     <td>${campoValorCodigo(tipo, idx, 'v76', 'grupo53')}</td>
     <td>${campoValorCodigo(tipo, idx, 'v76', 'grupo54')}</td>
+    <td>${campoValorCodigo(tipo, idx, 'v61', 'grupo53')}</td>
+    <td>${campoValorCodigo(tipo, idx, 'v61', 'grupo54')}</td>
     <td><input value="${fmtMoney(total)}" readonly></td>
     <td>${acaoCell}</td>
   </tr>`;
@@ -1090,10 +1149,10 @@ function renderCodigos(){
 
   // rodapé: totais por versão/grupo e total geral
   const colTot = {
-    v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}
+    v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0}
   };
   todosCodigos().forEach(c=>{
-    ['v01','v75','v76'].forEach(chave=>{
+    VERSOES.forEach(chave=>{
       colTot[chave].grupo53 += (c.valores[chave].grupo53||0) * c.sinal;
       colTot[chave].grupo54 += (c.valores[chave].grupo54||0) * c.sinal;
     });
@@ -1101,7 +1160,8 @@ function renderCodigos(){
   const totalGeralCodigos = round2(
     colTot.v01.grupo53 + colTot.v01.grupo54 +
     colTot.v75.grupo53 + colTot.v75.grupo54 +
-    colTot.v76.grupo53 + colTot.v76.grupo54
+    colTot.v76.grupo53 + colTot.v76.grupo54 +
+    colTot.v61.grupo53 + colTot.v61.grupo54
   );
   const tfoot = document.getElementById('tfoot-codigos');
   tfoot.innerHTML = `<tr class="linha-total">
@@ -1113,13 +1173,15 @@ function renderCodigos(){
     <td><input value="${fmtMoney(round2(colTot.v75.grupo54))}" readonly></td>
     <td><input value="${fmtMoney(round2(colTot.v76.grupo53))}" readonly></td>
     <td><input value="${fmtMoney(round2(colTot.v76.grupo54))}" readonly></td>
+    <td><input value="${fmtMoney(round2(colTot.v61.grupo53))}" readonly></td>
+    <td><input value="${fmtMoney(round2(colTot.v61.grupo54))}" readonly></td>
     <td><input value="${fmtMoney(totalGeralCodigos)}" readonly></td>
     <td></td>
   </tr>`;
 }
 function addCodigoExtra(){
   estado.codigosExtras.push({cod:'', sinal:1, valores:{
-    v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}
+    v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0}
   }});
   recalcular();
 }
@@ -1154,7 +1216,7 @@ function calcConfInssTotal(chave){
   return round2((c.grupo53.valor||0) + (c.grupo54.valor||0));
 }
 function calcConfInssGrandTotal(){
-  return round2(calcConfInssTotal('v01') + calcConfInssTotal('v75') + calcConfInssTotal('v76'));
+  return round2(VERSOES.reduce((acc, v)=> acc + calcConfInssTotal(v), 0));
 }
 function statusConfHtml(g){
   if(g.status === 'ok') return `<div class="status-extracao ok">✓ lido do PDF</div>`;
@@ -1179,14 +1241,15 @@ function renderConferencia(){
     ${campo('v01','grupo53')}${campo('v01','grupo54')}
     ${campo('v75','grupo53')}${campo('v75','grupo54')}
     ${campo('v76','grupo53')}${campo('v76','grupo54')}
+    ${campo('v61','grupo53')}${campo('v61','grupo54')}
     <td><input value="${fmtMoney(calcConfInssGrandTotal())}" readonly></td>
   </tr>`;
 
   // comparação: "VALOR I.N.S.S. A RECOLHER" (PDF) vs RAT + INSS patronal (calculado) — por versão
   const avisoRatEl = document.getElementById('aviso-conf-rat');
-  const nomesVersao = {v01:'Versão 01', v75:'Versão 75', v76:'Versão 76'};
+  const nomesVersao = NOMES_VERSAO;
   let htmlAvisos = '';
-  ['v01','v75','v76'].forEach(chave=>{
+  VERSOES.forEach(chave=>{
     const linha = estado.linhas.find(l=>l.chave===chave);
     const calc = calcLinha(linha);
     const totalInssRecolherVersao = calcConfInssTotal(chave);
@@ -1398,13 +1461,14 @@ function imprimir(){
       <td>${fmtMoney(c.valores.v01.grupo53)}</td><td>${fmtMoney(c.valores.v01.grupo54)}</td>
       <td>${fmtMoney(c.valores.v75.grupo53)}</td><td>${fmtMoney(c.valores.v75.grupo54)}</td>
       <td>${fmtMoney(c.valores.v76.grupo53)}</td><td>${fmtMoney(c.valores.v76.grupo54)}</td>
+      <td>${fmtMoney(c.valores.v61.grupo53)}</td><td>${fmtMoney(c.valores.v61.grupo54)}</td>
       <td>${fmtMoney(t)}</td>
     </tr>`;
   }).join('');
 
-  const patronalHtml = ['v01','v75','v76'].map(chave=>{
+  const patronalHtml = VERSOES.map(chave=>{
     const p = estado.patronal[chave];
-    const nomeVersao = {v01:'Versão 01', v75:'Versão 75', v76:'Versão 76'}[chave];
+    const nomeVersao = NOMES_VERSAO[chave];
     return `<tr>
       <td>${nomeVersao}</td>
       <td>${fmtMoney(p.grupo53.valor)}</td>
@@ -1425,12 +1489,13 @@ function imprimir(){
 
     <div class="doc-section">
       <h3>Detalhamento por código de recolhimento (segurado)</h3>
-      <table class="doc-table">
+      <table class="doc-table doc-table-codigos">
         <thead><tr>
           <th>Código</th>
           <th>V01 · G53</th><th>V01 · G54</th>
           <th>V75 · G53</th><th>V75 · G54</th>
           <th>V76 · G53</th><th>V76 · G54</th>
+          <th>V61 · G53</th><th>V61 · G54</th>
           <th>Total</th>
         </tr></thead>
         <tbody>${codigosHtml}</tbody>
@@ -1499,21 +1564,22 @@ function exportarExcel(){
   aoa.push([]);
 
   aoa.push(['Códigos de recolhimento (segurado)']);
-  aoa.push(['Código','Sinal','V01 Grupo53','V01 Grupo54','V75 Grupo53','V75 Grupo54','V76 Grupo53','V76 Grupo54','Total']);
+  aoa.push(['Código','Sinal','V01 Grupo53','V01 Grupo54','V75 Grupo53','V75 Grupo54','V76 Grupo53','V76 Grupo54','V61 Grupo53','V61 Grupo54','Total']);
   todosCodigos().forEach(c=> aoa.push([
     c.cod, c.sinal<0?'subtrai':'soma',
     c.valores.v01.grupo53, c.valores.v01.grupo54,
     c.valores.v75.grupo53, c.valores.v75.grupo54,
     c.valores.v76.grupo53, c.valores.v76.grupo54,
+    c.valores.v61.grupo53, c.valores.v61.grupo54,
     calcTotalLinhaCodigo(c)
   ]));
   aoa.push([]);
 
   aoa.push(['INSS Patronal por versão']);
   aoa.push(['Versão','Grupo 53','Grupo 54','Total']);
-  ['v01','v75','v76'].forEach(chave=>{
+  VERSOES.forEach(chave=>{
     const p = estado.patronal[chave];
-    const nomeVersao = {v01:'Versão 01', v75:'Versão 75', v76:'Versão 76'}[chave];
+    const nomeVersao = NOMES_VERSAO[chave];
     aoa.push([nomeVersao, p.grupo53.valor, p.grupo54.valor, calcPatronalTotal(chave)]);
   });
   aoa.push([]);
@@ -1537,8 +1603,8 @@ function exportarExcel(){
 
   aoa.push(['Conferência por versão de folha — VALOR I.N.S.S. A RECOLHER']);
   aoa.push(['Versão','Grupo 53','Grupo 54','Total']);
-  ['v01','v75','v76'].forEach(chave=>{
-    const nomeVersao = {v01:'Versão 01', v75:'Versão 75', v76:'Versão 76'}[chave];
+  VERSOES.forEach(chave=>{
+    const nomeVersao = NOMES_VERSAO[chave];
     const c = estado.confInss[chave];
     aoa.push([nomeVersao, c.grupo53.valor, c.grupo54.valor, calcConfInssTotal(chave)]);
   });
@@ -1568,11 +1634,11 @@ function limparTudo(){
   estado.linhas.forEach(l=>{ l.remAgNoc=0; l.decimo=0; l.descSeg=0; l.compensacao=0; l.salMat=0; l.dedFam=0; l.ajusteRat=0; });
   estado.descontos = {salNormal:0, remAgNoc:0, decimo:0, descSeg:0, rat:0, inss:0, sat:0, compensacao:0, salMat:0, dedFam:0};
   estado.codigosFixos.forEach(c=>{
-    c.valores = { v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0} };
+    c.valores = { v01:{grupo53:0, grupo54:0}, v75:{grupo53:0, grupo54:0}, v76:{grupo53:0, grupo54:0}, v61:{grupo53:0, grupo54:0} };
   });
   estado.codigosExtras = [];
   estado.maternidade = [];
-  ['v01','v75','v76'].forEach(chave=>{
+  VERSOES.forEach(chave=>{
     estado.patronal[chave].arquivo = '';
     estado.patronal[chave].grupo53 = {valor:0, status:''};
     estado.patronal[chave].grupo54 = {valor:0, status:''};
@@ -1593,7 +1659,7 @@ function limparTudo(){
    ===================================================================== */
 window.__inss = {
   getEstado(){ return estado; },
-  setEstado(novo){ estado = novo; },
+  setEstado(novo){ estado = normalizarEstado(novo); },
   recalcular,
   renderCabecalho
 };
