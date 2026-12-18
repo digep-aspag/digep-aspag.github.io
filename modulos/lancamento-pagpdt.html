@@ -330,25 +330,34 @@
     AN: {
       rotulo: 'Adicional Noturno', curto: 'Adic. Noturno',
       codigos: ['20807'], usaBase: true,
-      regra: 'Horas reais = (60 × horas) ÷ 52,5, arredondadas a 2 casas · Valor = (base ÷ 200) × horas reais × 0,25',
+      regra: 'Horas noturnas = minutos × 60 ÷ 52,5 (minutos inteiros, fração descartada) · Valor = (base ÷ 200) × horas noturnas × 0,25, truncado em 2 casas — igual ao SIGRH',
+      // Conta em centavos inteiros (exata):
+      //   minutos noturnos = trunc(min × 60 ÷ 52,5) = trunc(min × 8 ÷ 7)
+      //   valor (centavos) = trunc(base_centavos × minutos noturnos ÷ 48.000)   [200 × 60 × 4]
+      // Conferido com o SIGRH: 40:00 → 45:42, base 23.902,11 → R$ 1.365,40; 21:00 → 24:00, base 28.272,58 → R$ 848,17
       calcular(l){
-        const h = Number(l.horas) || 0, b = Number(l.base) || 0;
-        const horasReais = h > 0 ? r2(60 * h / 52.5) : 0;
-        return { horasReais, valor: (b > 0 && horasReais > 0) ? r2(b / 200 * horasReais * 0.25) : 0 };
+        const min = minutosDe(l.horas), bc = centavosDe(l.base);
+        const minNot = min > 0 ? divTrunc(min * 8, 7) : 0;
+        return { horasReais: minNot / 60, minNoturnos: minNot, valor: (bc > 0 && minNot > 0) ? divTrunc(bc * minNot, 48000) / 100 : 0 };
       }
     },
     HE: {
       rotulo: 'Horas Extras', curto: 'Horas Extras',
       codigos: ['20805'], usaBase: true,
-      regra: 'Valor = (base ÷ 200) × horas × 1,5',
+      regra: 'Valor = (base ÷ 200) × horas × 1,5, truncado em 2 casas (mesmo padrão do SIGRH)',
+      // Conta em centavos inteiros: valor (centavos) = trunc(base_centavos × minutos × 1,5 ÷ 12.000) = trunc(base_centavos × minutos ÷ 8.000)
       calcular(l){
-        const h = Number(l.horas) || 0, b = Number(l.base) || 0;
-        return { valor: (b > 0 && h > 0) ? r2(b / 200 * h * 1.5) : 0 };
+        const min = minutosDe(l.horas), bc = centavosDe(l.base);
+        return { valor: (bc > 0 && min > 0) ? divTrunc(bc * min, 8000) / 100 : 0 };
       }
     }
   };
 
   function r2(n){ return Math.round((n + (n >= 0 ? 1 : -1) * 1e-9) * 100) / 100; }
+  // Aritmética inteira para as regras do SIGRH (sem erro de representação decimal)
+  function minutosDe(horas){ const h = Number(horas) || 0; return h > 0 ? Math.round(h * 60) : 0; }
+  function centavosDe(valor){ const v = Number(valor) || 0; return v > 0 ? Math.round(v * 100) : 0; }
+  function divTrunc(n, d){ return (n - n % d) / d; }   // n, d inteiros não negativos
   function parseNumero(v){
     if(v == null || v === '') return null;
     if(typeof v === 'number') return Number.isFinite(v) ? v : null;
@@ -876,7 +885,7 @@
 
       <div class="tabela-wrapper">
         <table class="pdt">
-          <thead><tr><th>#</th><th>Matrícula</th><th>Nome</th>${t.usaBase ? '<th class="num">Base de cálculo (R$)</th>' : ''}<th class="num">Horas (h:mm)</th>${a.tipo === 'AN' ? '<th class="num">Horas reais</th>' : ''}<th class="num">Valor (R$)</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Matrícula</th><th>Nome</th>${t.usaBase ? '<th class="num">Base de cálculo (R$)</th>' : ''}<th class="num">Horas (h:mm)</th>${a.tipo === 'AN' ? '<th class="num" title="Hora noturna reduzida (52min30s), minutos inteiros — igual ao Frq do SIGRH">Horas noturnas (h:mm)</th>' : ''}<th class="num">Valor (R$)</th><th></th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -912,7 +921,7 @@
         <td>${esc(l.nome) || '—'}${l.foraRelacao ? '<span class="tag alerta" title="Matrícula não consta na relação de servidores importada">fora da relação</span>' : ''}</td>
         ${t.usaBase ? `<td class="num"><input class="cel base${l.base > 0 ? '' : ' invalido'}" data-col="base" inputmode="decimal" value="${esc(l.base > 0 ? numBR(l.base, 2) : '')}" placeholder="0,00"></td>` : ''}
         <td class="num"><input class="cel${h > 0 ? '' : ' invalido'}" data-col="horas" value="${esc(fmtHoras(h))}" placeholder="0:00"></td>
-        ${a.tipo === 'AN' ? `<td class="num" data-reais>${c.horasReais ? numBR(c.horasReais, 2) : '—'}</td>` : ''}
+        ${a.tipo === 'AN' ? `<td class="num" data-reais>${c.minNoturnos ? fmtHoras(c.horasReais) : '—'}</td>` : ''}
         <td class="num" data-valor>${c.valor ? moeda(c.valor) : '—'}</td>
         <td style="text-align:right;"><button type="button" class="icon-btn del" data-acao="excluirLinha" title="Retirar da lista">🗑</button></td>
       </tr>`;
@@ -1044,7 +1053,7 @@
     const cabTab = a.tipo === 'IT'
       ? ['Nº', 'MATRÍCULA', 'NOME', 'HORAS (h:mm)', 'HORAS (decimal)', 'VALOR DA HORA (R$)', 'VALOR (R$)']
       : a.tipo === 'AN'
-        ? ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'HORAS REAIS', 'VALOR (R$)']
+        ? ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'HORAS NOTURNAS (h:mm)', 'HORAS NOTURNAS (decimal)', 'VALOR (R$)']
         : ['Nº', 'MATRÍCULA', 'NOME', 'BASE DE CÁLCULO (R$)', 'HORAS (h:mm)', 'HORAS (decimal)', 'VALOR (R$)'];
     const aoa = [
       [`LANÇAMENTO PAGPDT — ${t.rotulo.toUpperCase()} — CÓDIGO ${v.codigo || '—'}`],
@@ -1059,11 +1068,12 @@
       const r = aoa.length + 1, h = Number(l.horas) || 0, calc = calcularLinha(v, l);
       if(a.tipo === 'IT') aoa.push([i + 1, matFmt(l.matricula), l.nome || '', fmtHoras(h), h, a.valorHora, { f: `ROUND(E${r}*F${r},2)`, v: calc.valor }]);
       else if(a.tipo === 'AN') aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h,
-        { f: `ROUND(60*F${r}/52.5,2)`, v: calc.horasReais }, { f: `ROUND(D${r}/200*G${r}*0.25,2)`, v: calc.valor }]);
-      else aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h, { f: `ROUND(D${r}/200*F${r}*1.5,2)`, v: calc.valor }]);
+        fmtHoras(calc.horasReais), { f: `INT(ROUND(F${r}*60,0)*8/7)/60`, v: calc.horasReais }, { f: `TRUNC(ROUND(D${r}*100,0)*ROUND(H${r}*60,0)/48000)/100`, v: calc.valor }]);
+      else aoa.push([i + 1, matFmt(l.matricula), l.nome || '', l.base || 0, fmtHoras(h), h, { f: `TRUNC(ROUND(D${r}*100,0)*ROUND(F${r}*60,0)/8000)/100`, v: calc.valor }]);
     });
     const fim = aoa.length, tot = totaisLista(v, v.linhas);
-    const colH = a.tipo === 'IT' ? 'E' : 'F', colV = a.tipo === 'AN' ? 'H' : 'G';
+    const letras = 'ABCDEFGHI';
+    const colH = a.tipo === 'IT' ? 'E' : 'F', colV = letras[cabTab.length - 1];
     const linhaTot = new Array(cabTab.length).fill('');
     linhaTot[2] = 'TOTAL';
     linhaTot[cabTab.indexOf('HORAS (decimal)')] = { f: `SUM(${colH}${ini}:${colH}${fim})`, v: tot.horas };
@@ -1072,12 +1082,11 @@
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols'] = cabTab.map((h, i) => ({ wch: i === 2 ? 42 : i === 0 ? 5 : 15 }));
     ws['!merges'] = [0, 1, 2].map(r => ({ s: { r, c: 0 }, e: { r, c: cabTab.length - 1 } }));
-    const letras = 'ABCDEFGH';
     for(let r = ini; r <= fim + 1; r++){
       cabTab.forEach((h, i) => {
         const cel = ws[letras[i] + r]; if(!cel) return;
         if(/R\$/.test(h)) cel.z = '"R$" #,##0.00';
-        else if(/decimal|REAIS/.test(h)) cel.z = '#,##0.00##';
+        else if(/decimal/.test(h)) cel.z = '#,##0.00##';
       });
     }
     return { ws, tot, fim };
@@ -1096,7 +1105,7 @@
       const { ws, tot, fim } = planilhaCodigo(a, v);
       const nomePlan = `${a.tipo} ${cod}`;
       XLSX.utils.book_append_sheet(wb, ws, nomePlan);
-      resumo.push({ cod, nomePlan, tot, celTotal: `${a.tipo === 'AN' ? 'H' : 'G'}${fim + 1}` });
+      resumo.push({ cod, nomePlan, tot, celTotal: `${a.tipo === 'AN' ? 'I' : 'G'}${fim + 1}` });
     });
     if(multiCodigo(a)){
       const c = lerCab(a, false);
@@ -1328,7 +1337,7 @@
       else{ const b = parseNumero(el.value); l.base = b > 0 ? b : null; el.classList.toggle('invalido', !(l.base > 0)); }
       const c = calcularLinha(a, l), tr = el.closest('tr');
       tr.querySelector('[data-valor]').textContent = c.valor ? moeda(c.valor) : '—';
-      const re = tr.querySelector('[data-reais]'); if(re) re.textContent = c.horasReais ? numBR(c.horasReais, 2) : '—';
+      const re = tr.querySelector('[data-reais]'); if(re) re.textContent = c.minNoturnos ? fmtHoras(c.horasReais) : '—';
       renderizarResumo(); renderizarAbas(); agendarRascunho();
     }
   });

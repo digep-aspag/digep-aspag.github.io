@@ -665,7 +665,7 @@
             codigo: a.codigo || '—',
             descricao: `${ROTULO[a.tipo] || a.tipo} · ${l.matricula || ''} ${l.nome || ''} — ${horasBR(h)} h` +
               (l.base ? ` · base ${formatarMoedaSimples(Number(l.base))}` : '') +
-              (l.horasReais != null ? ` · ${String(l.horasReais).replace('.', ',')} h reais` : '') +
+              (l.horasReais != null ? ` · ${horasBR(Number(l.horasReais))} h noturnas` : '') +
               ` · ref. ${refBR(a.refIni)} a ${refBR(a.refFin)}`,
             valor: valor != null ? formatarMoedaSimples(valor) : '—'
           });
